@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCQ Test | Smart College Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#eee7ff,#ffe8f2);color:#30234b;min-height:100vh;padding:25px}
+.container{max-width:850px;margin:auto}
+header{text-align:center;margin:20px 0 30px}
+header h1{color:#6935a5;margin-bottom:10px}
+.card{background:white;padding:25px;border-radius:18px;margin-bottom:20px;box-shadow:0 5px 20px #59408018}
+select,button{padding:12px;border-radius:9px;border:1px solid #ddd;font-size:15px}
+select{width:100%;margin-top:12px}
+button{background:#713db3;color:white;border:none;cursor:pointer;margin-top:15px}
+button:hover{background:#51258c}
+.question{padding:18px 0;border-bottom:1px solid #eee}
+.question p{font-weight:bold;margin-bottom:12px}
+.option{display:block;padding:9px;margin:7px 0;background:#f7f3ff;border-radius:8px;cursor:pointer}
+.option input{margin-right:8px}
+#result{display:none;text-align:center}
+#result h2{color:#6935a5;margin-bottom:12px}
+.small{color:#777;font-size:13px;margin-top:10px}
+.back{display:inline-block;color:#6935a5;text-decoration:none;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" id="backLink" href="year-dashboard.html">← Back to Dashboard</a>
+<header>
+<h1>📝 MCQ Practice Test</h1>
+<p>Choose a subject and test your knowledge!</p>
+</header>
+
+<div class="card">
+<h3>Select Subject</h3>
+<select id="subject">
+<option value="">-- Select Subject --</option>
+<option value="java">Java Programming</option>
+<option value="html">Web Technology</option>
+<option value="network">Computer Networks</option>
+</select>
+<p class="small">Demo questions only. Actual subjects and questions will be added later.</p>
+<button onclick="startTest()">Start Test</button>
+</div>
+
+<div class="card" id="testArea" style="display:none">
+<h2 id="testTitle">Questions</h2>
+<form id="quizForm">
+<div id="questions"></div>
+<button type="submit">Submit Answers</button>
+</form>
+</div>
+
+<div class="card" id="result">
+<h2>Test Completed! 🎉</h2>
+<h3 id="score"></h3>
+<p id="message"></p>
+<button onclick="resetTest()">Retake Test</button>
+</div>
+</div>
+
+<script>
+const questionBank = {
+java:[
+{q:"Which keyword is used to create a class in Java?",o:["function","class","define","new"],a:1},
+{q:"Which method is the starting point of a Java program?",o:["start()","run()","main()","init()"],a:2},
+{q:"Which data type stores whole numbers?",o:["int","String","boolean","char"],a:0},
+{q:"Which symbol ends a Java statement?",o:[".",":","; ",","],a:2},
+{q:"Java is a ______ language.",o:["Machine","Programming","Markup","Query"],a:1}
+],
+html:[
+{q:"What does HTML stand for?",o:["Hyper Text Markup Language","High Text Machine Language","Hyper Tool Multi Language","Home Text Markup Language"],a:0},
+{q:"Which tag creates a paragraph?",o:["<h1>","<p>","<br>","<img>"],a:1},
+{q:"Which tag creates a hyperlink?",o:["<a>","<link>","<p>","<h2>"],a:0},
+{q:"Which tag displays an image?",o:["<image>","<picture>","<img>","<src>"],a:2},
+{q:"Which language is used for styling web pages?",o:["Python","CSS","SQL","Java"],a:1}
+],
+network:[
+{q:"What does LAN stand for?",o:["Large Area Network","Local Area Network","Long Access Network","Linked Area Node"],a:1},
+{q:"Which device connects different networks?",o:["Keyboard","Router","Monitor","Printer"],a:1},
+{q:"How many layers are in the OSI model?",o:["4","5","7","8"],a:2},
+{q:"Which protocol is used for web browsing?",o:["HTTP","FTP","SMTP","POP3"],a:0},
+{q:"What does IP stand for?",o:["Internet Protocol","Internal Program","Input Process","Internet Provider"],a:0}
+]
+};
+
+let currentQuestions=[];
+
+function startTest(){
+const subject=document.getElementById("subject").value;
+if(!subject){alert("Please select a subject!");return;}
+
+currentQuestions=questionBank[subject];
+document.getElementById("testTitle").textContent=
+document.getElementById("subject").selectedOptions[0].text+" - MCQ Test";
+
+const area=document.getElementById("questions");
+area.innerHTML="";
+
+currentQuestions.forEach((item,index)=>{
+let html=`<div class="question"><p>${index+1}. ${item.q}</p>`;
+item.o.forEach((option,i)=>{
+html+=`<label class="option"><input type="radio" name="q${index}" value="${i}">${option}</label>`;
+});
+html+="</div>";
+area.innerHTML+=html;
+});
+
+document.getElementById("testArea").style.display="block";
+document.getElementById("result").style.display="none";
+document.getElementById("testArea").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("quizForm").addEventListener("submit",function(e){
+e.preventDefault();
+let score=0;
+let unanswered=0;
+
+currentQuestions.forEach((q,index)=>{
+const selected=document.querySelector(`input[name="q${index}"]:checked`);
+if(!selected){unanswered++;return;}
+if(Number(selected.value)===q.a)score++;
+});
+
+if(unanswered>0){
+alert("Please answer all questions before submitting!");
+return;
+}
+
+document.getElementById("score").textContent=
+"Your Score: "+score+" / "+currentQuestions.length;
+
+document.getElementById("message").textContent=
+score===5?"Excellent work! 🎉":
+score>=3?"Good effort! Keep practising.":"Keep learning and try again!";
+
+document.getElementById("testArea").style.display="none";
+document.getElementById("result").style.display="block";
+document.getElementById("result").scrollIntoView({behavior:"smooth"});
+});
+
+function resetTest(){
+document.getElementById("result").style.display="none";
+document.getElementById("testArea").style.display="none";
+document.getElementById("subject").value="";
+window.scrollTo({top:0,behavior:"smooth"});
+}
+const params=new URLSearchParams(window.location.search);
+const year=params.get("year");
+if(year){
+document.getElementById("backLink").href="year-dashboard.html?year="+year;
+}
+</script>
+</body>
+</html>

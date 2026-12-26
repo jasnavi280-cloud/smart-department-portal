@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Performance</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f3ff;
+    color:#292044;
+    margin:0;
+    padding:20px;
+}
+.container{max-width:1000px;margin:auto}
+.card{
+    background:white;
+    padding:20px;
+    border-radius:14px;
+    margin:15px 0;
+    box-shadow:0 3px 12px #ddd;
+}
+h2,h3{color:#6038a8}
+input,select{
+    width:100%;
+    padding:11px;
+    margin:6px 0;
+    box-sizing:border-box;
+    border:1px solid #ccc;
+    border-radius:7px;
+}
+button{
+    padding:12px 20px;
+    background:#6842b5;
+    color:white;
+    border:0;
+    border-radius:7px;
+    cursor:pointer;
+}
+.summary{
+    background:#f0eaff;
+    padding:15px;
+    border-radius:10px;
+    margin:12px 0;
+}
+.score{
+    font-size:28px;
+    font-weight:bold;
+    color:#6038a8;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    padding:11px;
+    text-align:left;
+    border-bottom:1px solid #eee;
+}
+th{background:#f0eaff}
+.good{color:green}
+.needs{color:#c05b35}
+.section{margin-top:22px}
+@media(max-width:600px){
+    .card{padding:13px}
+    th,td{padding:7px;font-size:13px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Student Performance Report</h2>
+
+<div class="card">
+<h3>Search Student</h3>
+
+<input id="searchId" placeholder="Enter Student ID">
+
+<select id="searchYear">
+<option value="First Year">First Year</option>
+<option value="Second Year">Second Year</option>
+<option value="Third Year">Third Year</option>
+</select>
+
+<select id="searchSemester">
+<option value="1">Semester 1</option>
+<option value="2">Semester 2</option>
+<option value="3">Semester 3</option>
+<option value="4">Semester 4</option>
+<option value="5">Semester 5</option>
+<option value="6">Semester 6</option>
+</select>
+
+<button onclick="showReport()">View Performance</button>
+</div>
+
+<div id="report"></div>
+
+</div>
+
+<script>
+
+function getFeedback(marks){
+    if(marks>=60){
+        return {message:"Very Good",className:"good"};
+    }
+    if(marks>=45){
+        return {message:"Good",className:"good"};
+    }
+    if(marks>=30){
+        return {message:"Needs Improvement",className:"needs"};
+    }
+    return {message:"Needs More Attention",className:"needs"};
+}
+
+function getSubjectImprovement(subject,marks){
+    const s=subject.toLowerCase();
+
+    const suggestions={
+        tamil:[
+            "Revise basic grammar and practice writing short answers.",
+            "Read Tamil lessons regularly and improve vocabulary.",
+            "Practice grammar exercises and previous question papers.",
+            "Improve answer presentation and practice detailed writing."
+        ],
+        english:[
+            "Practice basic grammar, sentence formation and vocabulary.",
+            "Read English passages and practice comprehension.",
+            "Improve writing skills and revise grammar exercises.",
+            "Practice advanced vocabulary and descriptive writing."
+        ],
+        "c++":[
+            "Learn basic syntax, variables and control statements.",
+            "Practice loops, arrays and functions with simple programs.",
+            "Work on object-oriented programming concepts.",
+            "Solve more complex programming problems."
+        ],
+        digital:[
+            "Revise number systems and basic digital concepts.",
+            "Practice logic gates and Boolean algebra problems.",
+            "Study combinational circuits and solve exercises.",
+            "Practice advanced circuit problems and truth tables."
+        ],
+        java:[
+            "Revise Java syntax, variables and basic programs.",
+            "Practice loops, arrays and methods.",
+            "Improve understanding of classes and objects.",
+            "Practice exception handling and advanced Java programs."
+        ],
+        maths:[
+            "Revise basic formulas and practice simple problems.",
+            "Solve more problems from each chapter.",
+            "Practice application-based problems and calculations.",
+            "Work on advanced problems to improve accuracy."
+        ]
+    };
+
+    if(marks>=75){
+        return "Excellent performance! Maintain your consistency.";
+    }
+
+    const index=marks<30?0:marks<45?1:marks<60?2:3;
+
+    return suggestions[s]?.[index] ||
+    "Revise important concepts and practice more questions.";
+}
+
+function showCIA(title,record){
+
+    const marks=record.marks;
+    const subjects=Object.keys(marks);
+    const total=subjects.reduce((sum,s)=>sum+Number(marks[s]),0);
+    const max=subjects.length*75;
+    const percentage=max?(total/max)*100:0;
+
+    const strengths=subjects.filter(s=>Number(marks[s])>=60);
+    const improve=subjects.filter(s=>Number(marks[s])<60);
+
+    let html=`
+    <div class="card">
+    <h3>${title} Performance</h3>
+    <div class="summary">
+        <div class="score">${Math.round(percentage)}%</div>
+        Total: ${Math.round(total)} / ${max}
+    </div>
+
+    <table>
+    <tr><th>Subject</th><th>Marks</th><th>Feedback</th></tr>`;
+
+    subjects.forEach(s=>{
+        const m=Number(marks[s]);
+        const f=getFeedback(m);
+
+        html+=`
+        <tr>
+            <td>${s}</td>
+            <td>${m}/75</td>
+            <td class="${f.className}">${f.message}</td>
+        </tr>`;
+    });
+
+    html+=`</table>
+
+    <div class="section">
+    <h3>🌟 Your Strengths</h3>`;
+
+    html+=strengths.length?
+        strengths.map(s=>`<p>• ${s} - Good performance. Keep it up!</p>`).join("")
+        :"<p>Continue practicing to build your strengths.</p>";
+
+    html+=`</div>
+    <div class="section">
+    <h3>📚 Areas to Improve</h3>`;
+
+    html+=improve.length?
+        improve.map(s=>`
+        <p>• <b>${s}</b> - ${getSubjectImprovement(s,Number(marks[s]))}</p>
+        `).join("")
+        :"<p>Great effort! Continue revising all subjects.</p>";
+
+    html+=`</div>
+    <p><b>Overall Suggestion:</b> ${
+        percentage>=60?
+        "Your performance is good. Continue your hard work and aim for even better results!":
+        "Prepare a regular study timetable, revise each unit and practice previous questions. You can improve in the next CIA!"
+    }</p>
+    </div>`;
+
+    return html;
+}
+
+function showFinalReport(cia1,cia2,component){
+
+    const subjects=Object.keys(cia1.marks);
+    let totalInternal=0;
+    let totalMax=subjects.length*25;
+
+    let html=`
+    <div class="card">
+    <h3>🏆 Final Internal Performance Report</h3>
+
+    <div class="summary">
+    <b>Internal Marks Calculation</b>
+    <p>CIA 1: /7.5</p>
+    <p>CIA 2: /7.5</p>
+    <p>Assignment: /5</p>
+    <p>Component: /5</p>
+    <b>Total: /25</b>
+    </div>
+
+    <table>
+    <tr>
+    <th>Subject</th>
+    <th>CIA 1</th>
+    <th>CIA 2</th>
+    <th>Assignment</th>
+    <th>Component</th>
+    <th>Final /25</th>
+    </tr>`;
+
+    subjects.forEach(s=>{
+
+        const c1=Number(cia1.marks[s]);
+        const c2=Number(cia2.marks[s]);
+        const ac=component.marks[s];
+
+        const assignment=Number(ac.assignment);
+        const comp=Number(ac.component);
+
+        const final=(c1/10)+(c2/10)+assignment+comp;
+
+    totalInternal+=final;
+
+    html+=`
+    <tr>
+    <td>${s}</td>
+    <td>${Math.round(c1/10)}</td>
+    <td>${Math.round(c2/10)}</td>
+    <td>${Math.round(assignment)}</td>
+    <td>${Math.round(comp)}</td>
+    <td><b>${Math.round(final)}/25</b></td>
+    </tr>`;
+    });
+
+   const percentage=totalMax?(totalInternal/totalMax)*100:0;
+
+    html+=`
+    </table>
+
+    <div class="summary">
+    <h3> Overall Internal Assessment</h3>
+    <div class="score">${Math.round(percentage)}%</div>
+    <h3>${Math.round(totalInternal)} / ${totalMax}</h3>
+    <p>${totalInternal>=totalMax*0.6?
+    "Your internal assessment performance is good. Continue your preparation for the upcoming semester examination.":
+    "Focus on improving your internal assessment marks and prepare well for the upcoming semester examination."}</p>
+    </div>
+    </div>`;
+
+    return html;
+}
+
+function showReport(){
+
+    const id=document.getElementById("searchId").value.trim();
+    const year=document.getElementById("searchYear").value;
+    const semester=document.getElementById("searchSemester").value;
+    const report=document.getElementById("report");
+
+    if(!id){
+        alert("Enter Student ID");
+        return;
+    }
+
+    const allCIA=JSON.parse(
+        localStorage.getItem("adminCIARecords")||"[]"
+    );
+
+    const allAC=JSON.parse(
+        localStorage.getItem("adminInternalComponents")||"[]"
+    );
+
+    const findCIA=type=>allCIA.find(x=>
+        x.studentId===id &&
+        x.year===year &&
+        x.semester===semester &&
+        x.ciaType===type
+    );
+
+    const cia1=findCIA("CIA1");
+    const cia2=findCIA("CIA2");
+
+    const component=allAC.find(x=>
+        x.studentId===id &&
+        x.year===year &&
+        x.semester===semester
+    );
+
+    if(!cia1&&!cia2&&!component){
+        report.innerHTML="<div class='card'>No performance records found for this student.</div>";
+        return;
+    }
+
+    let html=`
+    <div class="card">
+    <h3>Student Details</h3>
+    <p><b>Student ID:</b> ${id}</p>
+    <p><b>Student Name:</b> ${
+        cia1?.studentName||cia2?.studentName||component?.studentName||""
+    }</p>
+    <p><b>Year:</b> ${year}</p>
+    <p><b>Semester:</b> ${semester}</p>
+    </div>`;
+
+    if(cia1){
+        html+=showCIA("First CIA",cia1);
+    }
+
+    if(cia2){
+        html+=showCIA("Second CIA",cia2);
+    }
+
+    if(cia1&&cia2&&component){
+
+        const subjects=Object.keys(cia1.marks);
+        const sameSubjects=
+            subjects.length===Object.keys(cia2.marks).length &&
+            subjects.every(s=>
+                cia2.marks[s]!==undefined &&
+                component.marks[s]!==undefined
+            );
+
+        if(sameSubjects){
+            html+=showFinalReport(cia1,cia2,component);
+        }else{
+            html+=`
+            <div class="card">
+            <h3>Final Report Pending</h3>
+            <p>Subject records do not match. Please check the marks entry.</p>
+            </div>`;
+        }
+
+    }else{
+
+        html+=`
+        <div class="card">
+        <h3>Final Internal Report</h3>
+        <p>Final report is pending. Please enter and save all three:</p>
+        <p>• First CIA</p>
+        <p>• Second CIA</p>
+        <p>• Assignment & Component</p>
+        </div>`;
+    }
+
+    report.innerHTML=html;
+}
+
+</script>
+</body>
+</html>

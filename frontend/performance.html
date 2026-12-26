@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Performance | Smart College Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #eee7ff, #ffe8f1);
+    color: #30234b;
+    min-height: 100vh;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+header {
+    background: linear-gradient(120deg, #5424a8, #a044c5, #e45b9b);
+    color: white;
+    padding: 28px;
+    border-radius: 18px;
+    margin-bottom: 22px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+.back {
+    display: inline-block;
+    color: white;
+    text-decoration: none;
+    margin-top: 15px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 18px rgba(70, 30, 110, 0.08);
+}
+
+select {
+    padding: 10px;
+    border: 1px solid #cbb8e8;
+    border-radius: 8px;
+    margin-top: 10px;
+    width: 100%;
+    max-width: 300px;
+}
+
+.student-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 18px;
+}
+
+.info {
+    background: #f4edff;
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.info p {
+    color: #765e91;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.info h3 {
+    color: #6428a8;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+}
+
+.summary .info {
+    text-align: center;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background: #f1e8ff;
+    color: #57269b;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 45px;
+    gap: 10px;
+    align-items: center;
+    margin: 18px 0;
+}
+
+.bar-bg {
+    height: 13px;
+    background: #eee7f5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    background: linear-gradient(90deg, #7137c6, #e45b9b);
+    border-radius: 20px;
+}
+
+.suggestion {
+    background: #fff0f6;
+    border-left: 4px solid #d64c91;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #765e91;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th, td {
+        padding: 9px 6px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>📊 My Academic Performance</h1>
+    <p>View your individual academic progress and marks.</p>
+    <a class="back" id="backLink" href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<div class="card">
+    <h2>🎓 Select Academic Year</h2>
+    <select id="yearSelect" onchange="changeYear()">
+        <option value="1">First Year</option>
+        <option value="2">Second Year</option>
+        <option value="3">Third Year</option>
+    </select>
+</div>
+
+<div class="card">
+    <h2>👤 Student Information</h2>
+
+    <div class="student-info">
+        <div class="info">
+            <p>Student Name</p>
+            <h3 id="studentName">Demo Student</h3>
+        </div>
+
+        <div class="info">
+            <p>Student ID</p>
+            <h3 id="studentId">DEMO001</h3>
+        </div>
+
+        <div class="info">
+            <p>Academic Year</p>
+            <h3 id="yearName">First Year</h3>
+        </div>
+    </div>
+
+    <p style="margin-top:15px;color:#987eaa;font-size:13px;">
+        Demo information only. Actual student details will come from login.
+    </p>
+</div>
+
+<div class="card">
+    <h2>📈 Performance Summary</h2>
+
+    <div class="summary" style="margin-top:18px;">
+        <div class="info">
+            <p>Total Marks</p>
+            <h2 id="totalMarks">410 / 500</h2>
+        </div>
+
+        <div class="info">
+            <p>Overall Percentage</p>
+            <h2 id="percentage">82%</h2>
+        </div>
+
+        <div class="info">
+            <p>Performance</p>
+            <h2 id="grade">Good</h2>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>📚 Subject-wise Marks</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Maximum</th>
+                <th>Percentage</th>
+            </tr>
+        </thead>
+        <tbody id="marksTable"></tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>📊 Subject Performance Chart</h2>
+    <div id="chart"></div>
+</div>
+
+<div class="card">
+    <h2>💡 Improvement Suggestions</h2>
+    <div id="suggestions"></div>
+</div>
+
+<footer>
+    AI-Powered Smart College Portal | Student Performance
+</footer>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let currentYear = params.get("year") || "1";
+
+const demoData = {
+    1: {
+        name: "First Year",
+        marks: [
+            { subject: "Subject 1", mark: 85 },
+            { subject: "Subject 2", mark: 78 },
+            { subject: "Subject 3", mark: 90 },
+            { subject: "Subject 4", mark: 75 },
+            { subject: "Subject 5", mark: 82 }
+        ]
+    },
+    2: {
+        name: "Second Year",
+        marks: [
+            { subject: "Subject 1", mark: 80 },
+            { subject: "Subject 2", mark: 88 },
+            { subject: "Subject 3", mark: 76 },
+            { subject: "Subject 4", mark: 92 },
+            { subject: "Subject 5", mark: 84 }
+        ]
+    },
+    3: {
+        name: "Third Year",
+        marks: [
+            { subject: "Subject 1", mark: 90 },
+            { subject: "Subject 2", mark: 85 },
+            { subject: "Subject 3", mark: 88 },
+            { subject: "Subject 4", mark: 80 },
+            { subject: "Subject 5", mark: 92 }
+        ]
+    }
+};
+
+function changeYear() {
+    currentYear = document.getElementById("yearSelect").value;
+    history.replaceState(null, "", "?year=" + currentYear);
+    displayPerformance();
+}
+
+function displayPerformance() {
+    const data = demoData[currentYear] || demoData["1"];
+
+    document.getElementById("yearSelect").value = currentYear;
+    document.getElementById("yearName").textContent = data.name;
+    document.getElementById("backLink").href =
+        "year-dashboard.html?year=" + currentYear;
+
+    let total = 0;
+    let tableHTML = "";
+    let chartHTML = "";
+    let suggestionHTML = "";
+
+    data.marks.forEach(item => {
+        total += item.mark;
+
+        tableHTML += `
+            <tr>
+                <td>${item.subject}</td>
+                <td>${item.mark}</td>
+                <td>100</td>
+                <td>${item.mark}%</td>
+            </tr>
+        `;
+
+        chartHTML += `
+            <div class="chart-row">
+                <span>${item.subject}</span>
+                <div class="bar-bg">
+                    <div class="bar" style="width:${item.mark}%"></div>
+                </div>
+                <strong>${item.mark}%</strong>
+            </div>
+        `;
+
+        if (item.mark < 80) {
+            suggestionHTML += `
+                <div class="suggestion">
+                    Focus more on ${item.subject}. Regular practice may help improve your marks.
+                </div>
+            `;
+        }
+    });
+
+    const percentage = Math.round(total / data.marks.length);
+
+    document.getElementById("totalMarks").textContent =
+        total + " / " + (data.marks.length * 100);
+
+    document.getElementById("percentage").textContent =
+        percentage + "%";
+
+    document.getElementById("grade").textContent =
+        percentage >= 90 ? "Excellent" :
+        percentage >= 75 ? "Good" :
+        percentage >= 50 ? "Average" : "Needs Improvement";
+
+    document.getElementById("marksTable").innerHTML = tableHTML;
+    document.getElementById("chart").innerHTML = chartHTML;
+
+    if (suggestionHTML === "") {
+        suggestionHTML = `
+            <div class="suggestion">
+                Great work! Continue your regular study routine.
+            </div>
+        `;
+    }
+
+    document.getElementById("suggestions").innerHTML = suggestionHTML;
+}
+
+if (!["1", "2", "3"].includes(currentYear)) {
+    currentYear = "1";
+}
+
+displayPerformance();
+</script>
+
+</body>
+</html>

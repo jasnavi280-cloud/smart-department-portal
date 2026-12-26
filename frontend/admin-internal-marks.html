@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internal Marks Management</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f3ff;
+    margin:0;
+    padding:20px;
+    color:#292044;
+}
+.container{max-width:1000px;margin:auto}
+.card{
+    background:white;
+    padding:20px;
+    border-radius:14px;
+    margin:15px 0;
+    box-shadow:0 3px 12px #ddd;
+}
+h2{color:#6038a8}
+input,select{
+    padding:11px;
+    margin:6px 0;
+    border:1px solid #ccc;
+    border-radius:7px;
+    width:100%;
+    box-sizing:border-box;
+}
+input:read-only,select:disabled{
+    background:#eee;
+    color:#555;
+}
+button{
+    padding:11px 18px;
+    background:#6842b5;
+    color:white;
+    border:0;
+    border-radius:7px;
+    cursor:pointer;
+    margin:5px;
+}
+.subject-row{
+    display:grid;
+    grid-template-columns:1.2fr repeat(2,1fr);
+    gap:8px;
+    align-items:center;
+    margin:10px 0;
+}
+.subject-row.cia-row{
+    grid-template-columns:1.2fr 1fr;
+}
+.subject-row input{min-width:0}
+.result{
+    background:#f0eaff;
+    padding:15px;
+    border-radius:10px;
+    margin-top:15px;
+}
+.status{
+    margin:8px 0;
+    font-size:14px;
+}
+.success{color:green}
+.error{color:#dc3545}
+@media(max-width:650px){
+    .subject-row,.subject-row.cia-row{
+        grid-template-columns:1fr 1fr;
+    }
+    .subject-row strong{
+        grid-column:span 2;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Internal Marks Management</h2>
+
+<div class="card">
+<h3>Student Details</h3>
+
+<input id="studentId" placeholder="Enter Student ID"
+       autocomplete="off">
+
+<div id="studentStatus" class="status"></div>
+
+<input id="studentName" placeholder="Student Name" readonly>
+
+<select id="year" disabled>
+    <option value="">Academic Year</option>
+    <option value="First Year">First Year</option>
+    <option value="Second Year">Second Year</option>
+    <option value="Third Year">Third Year</option>
+</select>
+
+<select id="semester" disabled>
+    <option value="">Semester</option>
+    <option value="1">Semester 1</option>
+    <option value="2">Semester 2</option>
+    <option value="3">Semester 3</option>
+    <option value="4">Semester 4</option>
+    <option value="5">Semester 5</option>
+    <option value="6">Semester 6</option>
+</select>
+
+<select id="entryType">
+    <option value="CIA1">First CIA</option>
+    <option value="CIA2">Second CIA</option>
+    <option value="AC">Assignment & Component</option>
+</select>
+
+<button onclick="loadSubjects()">Load Subjects</button>
+</div>
+
+<div class="card">
+<h3 id="entryHeading">Subject Marks Entry</h3>
+
+<div id="subjects"></div>
+
+<button onclick="saveMarks()">Save Marks</button>
+
+<div id="message"></div>
+</div>
+
+</div>
+
+<script>
+const firstYearSubjects = {
+    "1":["Tamil","English","C++","Digital"],
+    "2":["Tamil","English","Java","Maths"]
+};
+
+let currentStudent = null;
+
+// Find student using Student Management records
+function findStudent(){
+
+    const id = document.getElementById("studentId").value.trim();
+
+    const status = document.getElementById("studentStatus");
+
+    const nameField = document.getElementById("studentName");
+    const yearField = document.getElementById("year");
+    const semesterField = document.getElementById("semester");
+
+    currentStudent = null;
+
+    nameField.value = "";
+    yearField.value = "";
+    semesterField.value = "";
+
+    document.getElementById("subjects").innerHTML = "";
+    document.getElementById("subjects").dataset.names = "[]";
+    document.getElementById("message").innerHTML = "";
+
+    if(!id){
+        status.textContent = "";
+        return;
+    }
+
+    const students = JSON.parse(
+        localStorage.getItem("adminStudents") || "[]"
+    );
+
+    const student = students.find(s =>
+        String(s.id || s.studentId || "").trim().toLowerCase()
+        === id.toLowerCase()
+    );
+
+    if(!student){
+        status.textContent = "Student ID not found. Please check the ID.";
+        status.className = "status error";
+        return;
+    }
+
+    const studentName = student.name || student.studentName || "";
+
+    if(!studentName || !student.year || !student.semester){
+        status.textContent = "Student details are incomplete. Update Student Management first.";
+        status.className = "status error";
+        return;
+    }
+
+    currentStudent = student;
+
+    nameField.value = studentName;
+    yearField.value = student.year;
+    semesterField.value = String(student.semester);
+
+    status.textContent = "Student found successfully!";
+    status.className = "status success";
+}
+
+// Automatically search when ID field changes
+document.getElementById("studentId").addEventListener("change", findStudent);
+
+function getDetails(){
+    return {
+        id:document.getElementById("studentId").value.trim(),
+        name:document.getElementById("studentName").value.trim(),
+        year:document.getElementById("year").value,
+        semester:document.getElementById("semester").value,
+        type:document.getElementById("entryType").value
+    };
+}
+
+function loadSubjects(){
+
+    findStudent();
+
+    const d = getDetails();
+
+    if(!currentStudent){
+        alert("Please enter a valid Student ID.");
+        return;
+    }
+
+    let names = [];
+
+    if(d.year === "First Year"){
+        names = firstYearSubjects[d.semester] || [];
+    }else{
+        names = JSON.parse(
+            localStorage.getItem(
+                "adminSubjects_" + d.year + "_" + d.semester
+            ) || "[]"
+        );
+    }
+
+    const area = document.getElementById("subjects");
+    const heading = document.getElementById("entryHeading");
+
+    if(!names.length){
+        area.innerHTML =
+        "<p>Please configure subjects for this semester first.</p>";
+        area.dataset.names = "[]";
+        return;
+    }
+
+    if(d.type === "AC"){
+        heading.textContent = "Assignment & Component Marks Entry";
+    }else{
+        heading.textContent =
+        d.type === "CIA1"
+        ? "First CIA Marks Entry"
+        : "Second CIA Marks Entry";
+    }
+
+    let data = {};
+
+    if(d.type === "AC"){
+
+        const all = JSON.parse(
+            localStorage.getItem("adminInternalComponents") || "[]"
+        );
+
+        const record = all.find(x =>
+            x.studentId === d.id &&
+            x.year === d.year &&
+            String(x.semester) === d.semester
+        );
+
+        data = record?.marks || {};
+
+    }else{
+
+        const all = JSON.parse(
+            localStorage.getItem("adminCIARecords") || "[]"
+        );
+
+        const record = all.find(x =>
+            x.studentId === d.id &&
+            x.year === d.year &&
+            String(x.semester) === d.semester &&
+            x.ciaType === d.type
+        );
+
+        data = record?.marks || {};
+    }
+
+    if(d.type === "AC"){
+
+        area.innerHTML = names.map((name,i) => `
+            <div class="subject-row">
+                <strong>${name}</strong>
+
+                <input type="number" min="0" max="5"
+                    step="0.5"
+                    placeholder="Assignment /5"
+                    id="assignment${i}"
+                    value="${data[name]?.assignment ?? ""}">
+
+                <input type="number" min="0" max="5"
+                    step="0.5"
+                    placeholder="Component /5"
+                    id="component${i}"
+                    value="${data[name]?.component ?? ""}">
+            </div>
+        `).join("");
+
+    }else{
+
+        area.innerHTML = names.map((name,i) => `
+            <div class="subject-row cia-row">
+                <strong>${name}</strong>
+
+                <input type="number" min="0" max="75"
+                    placeholder="Marks /75"
+                    id="mark${i}"
+                    value="${data[name] ?? ""}">
+            </div>
+        `).join("");
+    }
+
+    area.dataset.names = JSON.stringify(names);
+    document.getElementById("message").innerHTML = "";
+}
+
+function saveMarks(){
+
+    const d = getDetails();
+
+    const area = document.getElementById("subjects");
+
+    const names = JSON.parse(area.dataset.names || "[]");
+
+    if(!currentStudent || !names.length){
+        alert("Please select a valid student and load subjects.");
+        return;
+    }
+
+    const marks = {};
+
+    for(let i = 0; i < names.length; i++){
+
+        if(d.type === "AC"){
+
+            const a = document.getElementById("assignment" + i).value;
+            const c = document.getElementById("component" + i).value;
+
+            if(a === "" || c === "" ||
+               !Number.isFinite(Number(a)) ||
+               !Number.isFinite(Number(c)) ||
+               Number(a) < 0 || Number(a) > 5 ||
+               Number(c) < 0 || Number(c) > 5){
+
+                alert("Enter valid Assignment and Component marks (0 to 5) for " + names[i]);
+                return;
+            }
+
+            marks[names[i]] = {
+                assignment:Number(a),
+                component:Number(c)
+            };
+
+        }else{
+
+            const value = document.getElementById("mark" + i).value;
+
+            if(value === "" ||
+               !Number.isFinite(Number(value)) ||
+               Number(value) < 0 || Number(value) > 75){
+
+                alert("Enter valid marks from 0 to 75 for " + names[i]);
+                return;
+            }
+
+            marks[names[i]] = Number(value);
+        }
+    }
+
+    if(d.type === "AC"){
+
+        const record = {
+            studentId:d.id,
+            studentName:d.name,
+            year:d.year,
+            semester:d.semester,
+            marks:marks,
+            date:new Date().toISOString()
+        };
+
+        let all = JSON.parse(
+            localStorage.getItem("adminInternalComponents") || "[]"
+        );
+
+        all = all.filter(x => !(
+            x.studentId === d.id &&
+            x.year === d.year &&
+            String(x.semester) === d.semester
+        ));
+
+        all.push(record);
+
+        localStorage.setItem(
+            "adminInternalComponents",
+            JSON.stringify(all)
+        );
+
+    }else{
+
+        const record = {
+            studentId:d.id,
+            studentName:d.name,
+            year:d.year,
+            semester:d.semester,
+            ciaType:d.type,
+            marks:marks,
+            date:new Date().toISOString()
+        };
+
+        let all = JSON.parse(
+            localStorage.getItem("adminCIARecords") || "[]"
+        );
+
+        all = all.filter(x => !(
+            x.studentId === d.id &&
+            x.year === d.year &&
+            String(x.semester) === d.semester &&
+            x.ciaType === d.type
+        ));
+
+        all.push(record);
+
+        localStorage.setItem(
+            "adminCIARecords",
+            JSON.stringify(all)
+        );
+    }
+
+    document.getElementById("message").innerHTML = `
+        <div class="result">
+            Marks saved successfully!
+            <br><br>
+            <a href="admin-performance.html">View Performance</a>
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>

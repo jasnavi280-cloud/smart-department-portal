@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications | Smart College Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #eee7ff, #ffe8f1);
+    color: #30234b;
+    padding: 22px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+header {
+    background: linear-gradient(120deg, #5424a8, #a044c5, #e45b9b);
+    color: white;
+    padding: 28px;
+    border-radius: 18px;
+    margin-bottom: 22px;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 15px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 18px #46206e12;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 15px;
+    margin-top: 18px;
+}
+
+.summary-box {
+    background: #f4edff;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.summary-box h2 {
+    color: #7137c6;
+    margin-top: 8px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.filters button {
+    border: none;
+    background: #eee7ff;
+    color: #5424a8;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.filters button.active {
+    background: #7137c6;
+    color: white;
+}
+
+.notification {
+    padding: 17px;
+    border-radius: 12px;
+    background: #faf7ff;
+    border-left: 5px solid #a044c5;
+    margin-top: 13px;
+}
+
+.notification.unread {
+    background: #fff0f6;
+    border-left-color: #e45b9b;
+}
+
+.notification h3 {
+    margin-bottom: 8px;
+    color: #5424a8;
+}
+
+.notification p {
+    color: #765e91;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.notification small {
+    display: block;
+    color: #987eaa;
+    margin-top: 10px;
+}
+
+.notification button {
+    margin-top: 12px;
+    border: none;
+    background: #7137c6;
+    color: white;
+    padding: 8px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.top-action {
+    background: #7137c6;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #806b96;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #765e91;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>🔔 Notifications</h1>
+    <p>Stay updated with department announcements and important information.</p>
+    <a href="year-selection.html" class="back">← Back to Year Selection</a>
+</header>
+
+<div class="card">
+
+    <h2>📢 Notification Summary</h2>
+
+    <div class="summary">
+
+        <div class="summary-box">
+            <p>Total Notifications</p>
+            <h2 id="totalCount">0</h2>
+        </div>
+
+        <div class="summary-box">
+            <p>Unread</p>
+            <h2 id="unreadCount">0</h2>
+        </div>
+
+        <div class="summary-box">
+            <p>Read</p>
+            <h2 id="readCount">0</h2>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>📬 All Notifications</h2>
+
+    <div class="filters">
+        <button class="active" onclick="filterNotifications('all', this)">All</button>
+        <button onclick="filterNotifications('unread', this)">Unread</button>
+        <button onclick="filterNotifications('read', this)">Read</button>
+    </div>
+
+    <button class="top-action" onclick="markAllRead()">
+        ✓ Mark All as Read
+    </button>
+
+    <div id="notificationList"></div>
+
+</div>
+
+<footer>
+    AI-Powered Smart College Portal | Notifications
+</footer>
+
+</div>
+
+<script>
+let notifications = [];
+let currentFilter = "all";
+
+// Student ID
+const studentId = sessionStorage.getItem("userId");
+
+// Student login protection
+if (sessionStorage.getItem("userRole") !== "Student") {
+    alert("Please login as Student.");
+    window.location.href = "login.html";
+}
+
+// Student-specific read status
+const readKey = "studentNotificationReads_" + studentId;
+
+function getReadNotifications() {
+    return JSON.parse(localStorage.getItem(readKey) || "[]");
+}
+
+function saveReadNotifications(readIds) {
+    localStorage.setItem(readKey, JSON.stringify(readIds));
+}
+
+// Load notifications created by Admin
+function loadNotifications() {
+
+    const adminData = JSON.parse(
+        localStorage.getItem("adminNotifications") || "[]"
+    );
+
+    notifications = adminData
+        .filter(n => {
+            const target = String(n.target || n.audience || "All").toLowerCase();
+            return target === "all" || target === "student" ||
+                   target === "students";
+        })
+        .map((n, index) => ({
+            id: String(n.id ?? index),
+            title: n.title || "Notification",
+            message: n.message || "",
+            category: n.category || "Announcement",
+            date: n.date || "Recently",
+            read: getReadNotifications().includes(String(n.id ?? index))
+        }));
+
+    displayNotifications();
+}
+
+function updateSummary() {
+
+    const total = notifications.length;
+    const unread = notifications.filter(n => !n.read).length;
+    const read = notifications.filter(n => n.read).length;
+
+    document.getElementById("totalCount").textContent = total;
+    document.getElementById("unreadCount").textContent = unread;
+    document.getElementById("readCount").textContent = read;
+}
+
+function displayNotifications() {
+
+    const list = document.getElementById("notificationList");
+    list.innerHTML = "";
+
+    const filtered = notifications.filter(n => {
+        if (currentFilter === "unread") return !n.read;
+        if (currentFilter === "read") return n.read;
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        list.innerHTML = `
+            <div class="empty">
+                <h3>No Notifications Found</h3>
+                <p>There are no notifications in this category.</p>
+            </div>
+        `;
+    } else {
+
+        filtered.forEach(n => {
+
+            const card = document.createElement("div");
+            card.className = "notification " + (n.read ? "" : "unread");
+
+            const title = document.createElement("h3");
+            title.textContent = n.title;
+
+            const message = document.createElement("p");
+            message.textContent = n.message;
+
+            const details = document.createElement("small");
+            details.textContent = "Category: " + n.category + " | " + n.date;
+
+            const button = document.createElement("button");
+            button.textContent = n.read ? "Mark as Unread" : "Mark as Read";
+            button.onclick = () => toggleRead(n.id);
+
+            card.append(title, message, details, button);
+            list.appendChild(card);
+        });
+    }
+
+    updateSummary();
+}
+
+function filterNotifications(type, button) {
+
+    currentFilter = type;
+
+    document.querySelectorAll(".filters button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    displayNotifications();
+}
+
+function toggleRead(id) {
+
+    const readIds = getReadNotifications();
+    const idString = String(id);
+
+    if (readIds.includes(idString)) {
+        saveReadNotifications(readIds.filter(x => x !== idString));
+    } else {
+        readIds.push(idString);
+        saveReadNotifications(readIds);
+    }
+
+    loadNotifications();
+}
+
+function markAllRead() {
+
+    const readIds = getReadNotifications();
+
+    notifications.forEach(n => {
+        if (!readIds.includes(String(n.id))) {
+            readIds.push(String(n.id));
+        }
+    });
+
+    saveReadNotifications(readIds);
+    loadNotifications();
+}
+
+// Initial load
+loadNotifications();
+
+</script>
+</body>
+</html>

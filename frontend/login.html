@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SmartPortal</title>
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="login-page">
+
+<nav class="navbar">
+    <div class="logo">🎓 Smart<span>Portal</span></div>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="features.html">Features</a>
+        <a href="contact.html">Contact</a>
+    </div>
+
+    <a href="index.html" class="login-btn">← Back to Home</a>
+</nav>
+
+<section class="login-section">
+
+    <div class="login-welcome">
+        <span class="login-tag">WELCOME TO SMARTPORTAL</span>
+
+        <h1>Your College.<br>
+            Your Digital <span>World.</span>
+        </h1>
+
+        <p>
+            Access your academic information, connect with
+            faculty and explore a smarter college experience
+            through one digital platform.
+        </p>
+
+        <div class="welcome-points">
+            <p>✓ Easy Academic Access</p>
+            <p>✓ AI Powered Assistance</p>
+            <p>✓ Smart Student Services</p>
+        </div>
+
+        <div class="welcome-decoration">🎓</div>
+    </div>
+
+    <div class="login-card">
+
+        <div class="login-logo">🔐</div>
+
+        <h2>Welcome Back!</h2>
+
+        <p class="login-description">
+            Please select your account and sign in.
+        </p>
+
+        <label class="role-label">Login As</label>
+
+        <div class="role-options">
+
+            <button type="button" class="role-btn active"
+                onclick="selectRole('Student', this)">
+                🎓 Student
+            </button>
+
+            <button type="button" class="role-btn"
+                onclick="selectRole('Faculty', this)">
+                👩‍🏫 Faculty
+            </button>
+
+            <button type="button" class="role-btn"
+                onclick="selectRole('Admin', this)">
+                🛡️ Admin
+            </button>
+
+        </div>
+
+        <form id="loginForm">
+
+            <label id="userLabel">Student ID</label>
+
+            <input
+                type="text"
+                id="userId"
+                placeholder="Enter your Student ID"
+                required
+            >
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <div class="login-options">
+
+                <label class="remember">
+                    <input type="checkbox">
+                    Remember me
+                </label>
+
+                <a href="#" onclick="showForgotMessage(event)">
+                    Forgot Password?
+                </a>
+
+            </div>
+
+            <button type="submit" class="sign-in-btn">
+                Sign In →
+            </button>
+
+        </form>
+
+        <div class="login-bottom">
+            <p>AI-Powered Smart College Portal</p>
+            <span>Secure Academic Access</span>
+        </div>
+
+    </div>
+
+</section>
+
+<footer class="login-footer">
+    © 2026 AI-Powered Smart College Portal |
+    All Rights Reserved
+</footer>
+
+<script>
+
+let selectedRole = "Student";
+
+function selectRole(role, button) {
+
+    selectedRole = role;
+
+    document.querySelectorAll(".role-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    const label = document.getElementById("userLabel");
+    const input = document.getElementById("userId");
+
+    if (role === "Student") {
+        label.textContent = "Student ID";
+        input.placeholder = "Enter your Student ID";
+    }
+
+    else if (role === "Faculty") {
+        label.textContent = "Faculty ID";
+        input.placeholder = "Enter your Faculty ID";
+    }
+
+    else {
+        label.textContent = "Admin ID";
+        input.placeholder = "Enter your Admin ID";
+    }
+}
+
+document.getElementById("loginForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const userId = document.getElementById("userId").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (userId === "" || password === "") {
+        alert("Please enter your ID and Password.");
+        return;
+    }
+
+    // Demo login only – actual verification needs Flask backend.
+    sessionStorage.setItem("userRole", selectedRole);
+    sessionStorage.setItem("userId", userId);
+
+    alert(selectedRole + " login successful! (Demo)");
+
+    if (selectedRole === "Admin") {
+        window.location.href = "admin-dashboard.html";
+    }
+
+    else if (selectedRole === "Faculty") {
+        window.location.href = "faculty-dashboard.html";
+      }
+
+    else {
+        window.location.href = "dashboard.html";
+    }
+
+});
+
+function showForgotMessage(event) {
+    event.preventDefault();
+
+    alert("Please contact your department administrator to reset your password.");
+}
+
+</script>
+
+</body>
+</html>

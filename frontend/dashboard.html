@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | SmartPortal</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <div class="dashboard-logo">🎓 Smart<span>Portal</span></div>
+
+        <p class="sidebar-heading">MAIN MENU</p>
+
+        <a href="dashboard.html" class="sidebar-link selected">🏠 Dashboard</a>
+
+        <a href="features.html" class="sidebar-link">✨ Features</a>
+
+        <a href="study-materials.html" class="sidebar-link">📚 Study study-materials</a>
+
+        <a href="year-selection.html" class="sidebar-link">📅 Timetable</a>
+
+        <a href="internal-marks.html" class="sidebar-link">📝 Internal Marks</a>
+
+        <a href="performance.html" class="sidebar-link">📊 Performance</a>
+
+        <!-- NEW: MY PERFORMANCE -->
+        <a href="my-performance.html" class="sidebar-link">📈 My Performance</a>
+
+        <a href="notifications.html" class="sidebar-link">🔔 Notifications</a>
+        <a href="student-profile.html" class="sidebar-link">
+        👤 My Profile</a>
+
+        <a href="index.html#chatbot" class="sidebar-link">🤖 AI Assistant</a>
+
+        <div class="sidebar-bottom">
+            <a href="contact.html" class="sidebar-link">💬 Contact Department</a>
+
+            <a href="#" onclick="logout()">🚪 Logout</a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <header class="dashboard-topbar">
+
+            <div>
+                <h2>Student Dashboard</h2>
+                <p>Welcome to your Smart College Portal!</p>
+            </div>
+
+           <div class="student-profile">
+         <div class="profile-avatar">👩‍🎓</div>
+         <div>
+        <strong id="studentName">Student Name</strong>
+        <small id="studentId">Student ID</small>
+        </div>
+        </div>
+
+        </header>
+
+
+        <!-- WELCOME BANNER -->
+        <section class="dashboard-welcome">
+
+            <div>
+                <span>YOUR DIGITAL CAMPUS</span>
+                <h1>Hello, Student! 👋</h1>
+                <p>Stay organized, learn smarter and achieve your goals.</p>
+            </div>
+
+            <div class="welcome-cap">🎓</div>
+
+        </section>
+
+
+        <!-- ACADEMIC YEAR SELECTION -->
+        <section class="year-selection-banner">
+
+            <div>
+                <h2>🎓 Select Your Academic Year</h2>
+                <p>Choose your year to access separate academic resources.</p>
+            </div>
+
+            <a href="year-selection.html">Select Year →</a>
+
+        </section>
+
+
+        <!-- STAT CARDS -->
+        <section class="dashboard-stats">
+
+            <div class="stat-card">
+                <div class="stat-icon">📚</div>
+                <h3>Study Materials</h3>
+                <p>Learning Resources</p>
+                <strong>Explore →</strong>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <h3>Timetable</h3>
+                <p>Class Schedule</p>
+                <strong>View →</strong>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📝</div>
+                <h3>Internal Marks</h3>
+                <p>Academic Results</p>
+                <strong>Check →</strong>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <h3>Performance</h3>
+                <p>Progress Overview</p>
+                <strong>Analyze →</strong>
+            </div>
+
+            <!-- NEW: MY PERFORMANCE CARD -->
+            <a href="my-performance.html" class="stat-card">
+                <div class="stat-icon">📈</div>
+                <h3>My Performance</h3>
+                <p>View Your Own Marks</p>
+                <strong>View Report →</strong>
+            </a>
+
+        </section>
+
+
+        <!-- LOWER SECTION -->
+        <section class="dashboard-bottom">
+
+            <div class="dashboard-panel">
+
+                <h2>📌 Quick Access</h2>
+
+                <div class="quick-access">
+                    <a href="features.html">🤖 AI Assistant</a>
+                    <a href="features.html">📖 Study Planner</a>
+                    <a href="features.html">📈 My Performance</a>
+                    <a href="features.html">👩‍🏫 Faculty Communication</a>
+                    <a href="contact.html">💬 Contact Department</a>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-panel">
+
+                <h2>🔔 Recent Updates</h2>
+
+                <div class="update-item">
+                    <strong>Department Updates</strong>
+                    <p>Check the latest department announcements.</p>
+                </div>
+
+                <div class="update-item">
+                    <strong>Study Planner</strong>
+                    <p>Organize your daily study activities.</p>
+                </div>
+
+                <div class="update-item">
+                    <strong>AI Assistant</strong>
+                    <p>Get help with department-related questions.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer class="dashboard-footer">
+            © 2026 AI-Powered Smart College Portal
+        </footer>
+
+    </main>
+
+</div>
+<script>
+const studentId = sessionStorage.getItem("userId");
+
+const ciaRecords = JSON.parse(
+    localStorage.getItem("adminCIARecords")
+) || [];
+
+const componentRecords = JSON.parse(
+    localStorage.getItem("adminInternalComponents")
+) || [];
+
+const student = [...ciaRecords, ...componentRecords].find(
+    record => String(record.studentId).trim() === String(studentId).trim()
+);
+
+document.getElementById("studentId").innerText =
+    "ID: " + (studentId || "Not Available");
+
+document.getElementById("studentName").innerText =
+    student ? student.studentName : "Student";
+</script>
+<script>
+function logout() {
+    sessionStorage.clear();
+    window.location.href = "login.html";
+}
+
+if (sessionStorage.getItem("userRole") !== "Student") {
+    alert("Access Denied! Student Only.");
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Materials | Smart College Portal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg,#eee7ff,#ffe8f1);
+    color: #30234b;
+    padding: 22px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+header {
+    background: linear-gradient(120deg,#5424a8,#a044c5,#e45b9b);
+    color: white;
+    padding: 28px;
+    border-radius: 18px;
+    margin-bottom: 22px;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+.back {
+    color: white;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 15px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 18px #46206e12;
+}
+
+input, select {
+    padding: 12px;
+    border: 1px solid #cbb8e8;
+    border-radius: 9px;
+    width: 100%;
+    margin-top: 12px;
+    background: white;
+}
+
+.subject-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.subject {
+    background: #f7f1ff;
+    padding: 18px;
+    border-radius: 13px;
+    border: 1px solid #eadcfb;
+}
+
+.subject h3 {
+    color: #6428a8;
+    margin-bottom: 8px;
+}
+
+.subject p {
+    font-size: 13px;
+    color: #765e91;
+    margin-bottom: 12px;
+}
+
+button {
+    background: #7137c6;
+    color: white;
+    border: 0;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5424a8;
+}
+
+.resource {
+    background: #fff0f6;
+    padding: 13px;
+    border-radius: 9px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.resource small {
+    color: #765e91;
+}
+
+.note {
+    color: #806b96;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    color: #765e91;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>📚 Study Materials</h1>
+    <p id="yearTitle">Academic Year Study Resources</p>
+
+    <a class="back" id="backLink" href="year-dashboard.html">
+        ← Back to Dashboard
+    </a>
+</header>
+
+<div class="card">
+    <h2>🎓 Select Academic Year</h2>
+
+    <select id="yearSelect" onchange="changeYear()">
+        <option value="">-- Select Year --</option>
+        <option value="1">First Year</option>
+        <option value="2">Second Year</option>
+        <option value="3">Third Year</option>
+    </select>
+</div>
+
+<div class="card">
+    <h2>📖 Available Materials</h2>
+
+    <div class="subject-grid" id="subjectGrid">
+        <p class="note">Please select your academic year.</p>
+    </div>
+</div>
+
+<footer>
+    AI-Powered Smart College Portal | Study Resources
+</footer>
+
+</div>
+
+<script>
+
+const DB_NAME = "SmartPortalMaterialsDB";
+const STORE_NAME = "materials";
+
+let year = "";
+
+const yearNames = {
+    "1": "First Year",
+    "2": "Second Year",
+    "3": "Third Year"
+};
+
+let db;
+let materials = [];
+
+function openDatabase() {
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(DB_NAME, 1);
+
+        request.onsuccess = event => {
+            resolve(event.target.result);
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+
+    });
+}
+
+function getAllMaterials() {
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(
+            STORE_NAME, "readonly"
+        );
+
+        const request = transaction
+            .objectStore(STORE_NAME)
+            .getAll();
+
+        request.onsuccess = () => {
+            resolve(request.result);
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+
+    });
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// YEAR SELECTION
+
+function changeYear() {
+
+    year = document.getElementById("yearSelect").value;
+
+    if (!year) {
+
+        document.getElementById("subjectGrid").innerHTML =
+            '<p class="note">Please select your academic year.</p>';
+
+        document.getElementById("yearTitle").textContent =
+            "Academic Year Study Resources";
+
+        return;
+    }
+
+    document.getElementById("yearTitle").textContent =
+        yearNames[year] + " - Study Resources";
+
+    document.getElementById("backLink").href =
+        "year-dashboard.html?year=" + year;
+
+    showMaterials();
+}
+
+// DISPLAY MATERIALS
+
+function showMaterials() {
+
+    const grid = document.getElementById("subjectGrid");
+
+    const filtered = materials.filter(material =>
+        material.year === yearNames[year]
+    );
+
+    if (filtered.length === 0) {
+
+        grid.innerHTML = `
+            <p class="note">
+                No study materials uploaded for ${yearNames[year]} yet.
+            </p>`;
+
+        return;
+    }
+
+    const grouped = {};
+
+    filtered.forEach(material => {
+
+        const subject = material.subject || "Other Materials";
+
+        if (!grouped[subject]) {
+            grouped[subject] = [];
+        }
+
+        grouped[subject].push(material);
+
+    });
+
+    grid.innerHTML = Object.entries(grouped).map(
+        ([subject, items]) => `
+
+        <div class="subject">
+
+            <h3>📘 ${escapeHTML(subject)}</h3>
+
+            <p>
+                ${yearNames[year]} |
+                ${items.length} Material(s)
+            </p>
+
+            ${items.map(material => `
+
+                <div class="resource">
+
+                    <div>
+                        <strong>${escapeHTML(material.title)}</strong>
+                        <br>
+
+                        <small>
+                            ${escapeHTML(material.unit)}
+                            <br>
+                            ${escapeHTML(material.fileName)}
+                        </small>
+                    </div>
+
+                    <button onclick="viewPDF('${encodeURIComponent(material.id)}')">
+                        View PDF
+                    </button>
+
+                </div>
+
+            `).join("")}
+
+        </div>
+
+    `).join("");
+
+}
+
+// VIEW PDF
+
+function viewPDF(encodedId) {
+
+    const id = decodeURIComponent(encodedId);
+
+    const material = materials.find(item => item.id === id);
+
+    if (!material || !material.file) {
+        alert("PDF file not found.");
+        return;
+    }
+
+    const url = URL.createObjectURL(material.file);
+
+    const pdfWindow = window.open(url, "_blank");
+
+    if (!pdfWindow) {
+
+        URL.revokeObjectURL(url);
+
+        alert("Please allow pop-ups to view the PDF.");
+
+        return;
+    }
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+}
+
+// START APPLICATION
+
+async function startApp() {
+
+    const grid = document.getElementById("subjectGrid");
+
+    try {
+
+        db = await openDatabase();
+
+        materials = await getAllMaterials();
+
+        grid.innerHTML =
+            '<p class="note">Please select your academic year.</p>';
+
+    } catch (error) {
+
+        console.error(error);
+
+        grid.innerHTML = `
+            <p class="note">
+                Unable to load materials.
+                Please check the database.
+            </p>`;
+
+    }
+
+}
+
+startApp();
+
+</script>
+
+</body>
+</html>

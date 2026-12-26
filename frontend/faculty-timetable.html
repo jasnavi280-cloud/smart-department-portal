@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Faculty Timetable | SmartPortal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #eee5ff, #ffe4f0);
+    padding: 25px;
+    color: #302044;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+h1, h2 {
+    color: #7138a5;
+    margin-bottom: 12px;
+}
+
+p {
+    color: #777;
+    line-height: 1.6;
+}
+
+.back-btn {
+    background: #7138a5;
+    color: white;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px #0002;
+    margin-bottom: 22px;
+}
+
+.faculty-info {
+    background: #f5edff;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
+.faculty-info p {
+    color: #60318e;
+    margin: 5px 0;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    margin-top: 18px;
+}
+
+table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+th {
+    background: #7138a5;
+    color: white;
+    padding: 15px;
+}
+
+td {
+    border: 1px solid #e4d8ee;
+    padding: 10px;
+    text-align: center;
+}
+
+.day {
+    background: #f1e7ff;
+    color: #60318e;
+    font-weight: bold;
+    min-width: 125px;
+}
+
+select, input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d8c5eb;
+    border-radius: 7px;
+    margin: 5px 0;
+    background: white;
+}
+
+button {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 18px 8px 0 0;
+}
+
+.save-btn {
+    background: #7138a5;
+    color: white;
+}
+
+.clear-btn {
+    background: #ffe0e8;
+    color: #a52e54;
+}
+
+.message {
+    margin-top: 15px;
+    font-weight: bold;
+    color: green;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="facultyContent" style="display:none;">
+
+    <div class="topbar">
+        <div>
+            <h1>My Timetable</h1>
+            <p>Manage your own teaching schedule.</p>
+        </div>
+
+        <a href="faculty-dashboard.html" class="back-btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card">
+        <h2>Faculty Information</h2>
+
+        <div class="faculty-info">
+            <p><strong>Faculty ID:</strong> <span id="facultyId"></span></p>
+            <p><strong>Faculty Name:</strong> <span id="facultyName"></span></p>
+        </div>
+    </div>
+
+    <div class="card">
+
+        <h2 id="timetableTitle">Faculty Timetable</h2>
+
+        <p>
+            Select Academic Year and enter the Subject for each hour.
+            You can manage 6 Day Orders and 5 Hours per day.
+        </p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Day Order</th>
+                        <th>Hour 1</th>
+                        <th>Hour 2</th>
+                        <th>Hour 3</th>
+                        <th>Hour 4</th>
+                        <th>Hour 5</th>
+                    </tr>
+                </thead>
+
+                <tbody id="timetableBody"></tbody>
+            </table>
+        </div>
+
+        <button class="save-btn" onclick="saveTimetable()">
+            Save My Timetable
+        </button>
+
+        <button class="clear-btn" onclick="clearTimetable()">
+            Clear My Timetable
+        </button>
+
+        <p class="message" id="message"></p>
+
+    </div>
+
+</div>
+
+<script>
+const role = sessionStorage.getItem("userRole");
+
+const facultyId = (
+    sessionStorage.getItem("userId") || ""
+).trim().toUpperCase();
+
+const body = document.getElementById("timetableBody");
+
+const facultyList = JSON.parse(
+    localStorage.getItem("adminFaculty") || "[]"
+);
+
+const faculty = facultyList.find(
+    f => String(f.id || "").trim().toUpperCase() === facultyId
+);
+
+let currentFaculty = "";
+
+if (role !== "Faculty" || !faculty) {
+
+    alert("Please login with a valid Faculty account.");
+    window.location.href = "login.html";
+
+} else {
+
+    currentFaculty = faculty.id;
+
+    document.getElementById("facultyContent").style.display = "block";
+
+    document.getElementById("facultyId").textContent = faculty.id;
+
+    document.getElementById("facultyName").textContent = faculty.name;
+
+    document.getElementById("timetableTitle").textContent =
+        faculty.name + " Timetable";
+
+    createTable();
+    loadTimetable();
+}
+
+function createTable() {
+    body.innerHTML = "";
+
+    for (let day = 1; day <= 6; day++) {
+        let row = `<tr><td class="day">Day Order ${day}</td>`;
+
+        for (let hour = 1; hour <= 5; hour++) {
+            row += `
+                <td>
+                    <select id="year-${day}-${hour}">
+                        <option value="">Select Year</option>
+                        <option value="First Year">First Year</option>
+                        <option value="Second Year">Second Year</option>
+                        <option value="Third Year">Third Year</option>
+                        <option value="Free Hour">Free Hour</option>
+                    </select>
+                    <input type="text" id="subject-${day}-${hour}"
+                           placeholder="Enter Subject">
+                </td>`;
+        }
+
+        row += "</tr>";
+        body.innerHTML += row;
+    }
+}
+
+function getStorageKey() {
+    return "timetable_" + currentFaculty;
+}
+
+function loadTimetable() {
+    const savedData = JSON.parse(
+        localStorage.getItem(getStorageKey()) || "[]"
+    );
+
+    savedData.forEach(item => {
+        const yearInput = document.getElementById(
+            `year-${item.day}-${item.hour}`
+        );
+
+        const subjectInput = document.getElementById(
+            `subject-${item.day}-${item.hour}`
+        );
+
+        if (yearInput && subjectInput) {
+            yearInput.value = item.year || "";
+            subjectInput.value = item.subject || "";
+        }
+    });
+
+    document.getElementById("message").textContent =
+        savedData.length
+        ? "Admin timetable loaded successfully!"
+        : "No timetable available yet.";
+}
+
+function saveTimetable() {
+    let data = [];
+
+    for (let day = 1; day <= 6; day++) {
+        for (let hour = 1; hour <= 5; hour++) {
+            data.push({
+                day,
+                hour,
+                year: document.getElementById(
+                    `year-${day}-${hour}`
+                ).value,
+                subject: document.getElementById(
+                    `subject-${day}-${hour}`
+                ).value.trim()
+            });
+        }
+    }
+
+    localStorage.setItem(getStorageKey(), JSON.stringify(data));
+
+    document.getElementById("message").textContent =
+        "Your timetable saved successfully!";
+}
+
+function clearTimetable() {
+    alert("Please clear or update the timetable from Admin Dashboard.");
+}
+</script>
+
+</body>
+</html>

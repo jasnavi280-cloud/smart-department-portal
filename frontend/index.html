@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Powered Smart College Portal</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+
+        <div class="logo">
+            🎓 Smart<span>Portal</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="about.html">About</a>
+            <a href="features.html">Features</a>
+            <a href="contact.html">Contact</a>
+            <a href="login.html">Login</a>
+        </div>
+
+        <a href="year-selection.html" class="btn btn-primary">
+            🎓 Select Academic Year
+        </a>
+
+    </nav>
+
+
+    <!-- Home Section -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <span class="tag">
+                ✨ AI POWERED EDUCATION
+            </span>
+
+            <h1>
+                Welcome to the
+                <br>
+                <span>Smart College Portal</span>
+            </h1>
+
+            <p>
+                A smarter way to connect students, faculty
+                and college activities in one place.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="features.html" class="primary-btn">
+                    Explore Features →
+                </a>
+
+                <a href="about.html" class="secondary-btn">
+                    Learn More
+                </a>
+
+                <a href="year-selection.html" class="primary-btn">
+                    🎓 Explore Student Portal →
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- Hero Card -->
+        <div class="hero-art">
+
+            <div class="circle"></div>
+
+            <div class="hero-card">
+
+                <div class="cap">🎓</div>
+
+                <h2>Learn. Connect.</h2>
+
+                <h2 class="purple">
+                    Grow Together.
+                </h2>
+
+                <p>
+                    Your digital college experience starts here.
+                </p>
+
+                <div class="mini-stats">
+
+                    <div>
+                        <strong>AI</strong>
+                        <small>Assistant</small>
+                    </div>
+
+                    <div>
+                        <strong>24/7</strong>
+                        <small>Access</small>
+                    </div>
+
+                    <div>
+                        <strong>Smart</strong>
+                        <small>Learning</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Portal Quick Links -->
+    <section class="portal-links" style="padding:50px 8%; text-align:center;">
+
+        <h2>Explore Our Portal</h2>
+
+        <p style="margin:15px 0 25px;">
+            Access academic resources and department updates easily.
+        </p>
+
+        <div style="display:flex; justify-content:center; gap:15px; flex-wrap:wrap;">
+
+            <a href="study-materials.html" class="primary-btn">
+                📚 Study Materials
+            </a>
+
+            <a href="notifications.html" class="primary-btn">
+                🔔 Notifications
+            </a>
+
+            <a href="timetable.html" class="primary-btn">
+                📅 Timetable
+            </a>
+
+            <a href="login.html" class="primary-btn">
+                👤 Student / Faculty Login
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+        © 2026 AI-Powered Smart College Portal | All Rights Reserved
+    </footer>
+
+
+    <!-- Chatbot Button -->
+    <button class="chat-toggle" id="chatToggle">
+        🤖
+    </button>
+
+
+    <!-- Chatbot Window -->
+    <div class="chat-window" id="chatWindow">
+
+        <div class="chat-header">
+
+            <div>
+                <strong>AI Department Assistant</strong>
+                <small>● Online Assistant</small>
+            </div>
+
+            <button id="closeChat">×</button>
+
+        </div>
+
+
+        <div class="chat-messages" id="chatMessages">
+
+            <div class="bot-message">
+                Hello! 👋 Welcome to Smart College Portal.
+                How can I help you today?
+            </div>
+
+        </div>
+
+
+        <div class="chat-input-area">
+
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Ask your question..."
+            >
+
+            <button id="sendBtn">➤</button>
+
+        </div>
+
+        <div class="chat-note">
+            Powered by AI Assistant
+        </div>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>
