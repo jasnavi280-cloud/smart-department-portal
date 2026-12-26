@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Performance | SmartPortal</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .report-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .report-card {
+            background: #f5f7ff;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .report-table th {
+            background: #eef1ff;
+        }
+
+        .score {
+            font-size: 25px;
+            font-weight: bold;
+            color: #3157c8;
+        }
+
+        .pending {
+            color: #c47b00;
+            font-weight: 600;
+        }
+
+        .error-message {
+            color: #c0392b;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    <aside class="dashboard-sidebar">
+
+        <div class="dashboard-logo">🎓 Smart<span>Portal</span></div>
+
+        <p class="sidebar-heading">MAIN MENU</p>
+
+        <a href="dashboard.html" class="sidebar-link">🏠 Dashboard</a>
+        <a href="internal-marks.html" class="sidebar-link">📝 Internal Marks</a>
+        <a href="my-performance.html" class="sidebar-link selected">📈 My Performance</a>
+
+        <div class="sidebar-bottom">
+            <a href="contact.html" class="sidebar-link">💬 Contact Department</a>
+            <a href="login.html" class="sidebar-link" onclick="logout()">🚪 Logout</a>
+        </div>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-topbar">
+            <div>
+                <h2>My Performance</h2>
+                <p>View your internal assessment report.</p>
+            </div>
+        </header>
+
+        <section class="report-container">
+
+            <h2>📊 Overall Internal Assessment</h2>
+
+            <p id="studentDetails">Loading student details...</p>
+
+            <div id="reportArea">
+                Loading performance report...
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            © 2026 AI-Powered Smart College Portal
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+const userRole = sessionStorage.getItem("userRole");
+const studentId = sessionStorage.getItem("userId");
+
+if (userRole !== "Student" || !studentId) {
+    alert("Please login as a student.");
+    window.location.href = "login.html";
+}
+
+function logout() {
+    sessionStorage.clear();
+}
+
+const ciaRecords = JSON.parse(
+    localStorage.getItem("adminCIARecords") || "[]"
+);
+
+const componentRecords = JSON.parse(
+    localStorage.getItem("adminInternalComponents") || "[]"
+);
+
+// Get records belonging to the logged-in student
+const myCIARecords = ciaRecords.filter(r =>
+    String(r.studentId).trim() === String(studentId).trim()
+);
+
+const myComponentRecords = componentRecords.filter(r =>
+    String(r.studentId).trim() === String(studentId).trim()
+);
+
+// Use the latest CIA2 record as the current semester reference.
+// If CIA2 is unavailable, use the latest CIA1 record.
+const latestCIA2 = myCIARecords.filter(
+    r => r.ciaType === "CIA2"
+).at(-1);
+
+const latestCIA1 = myCIARecords.filter(
+    r => r.ciaType === "CIA1"
+).at(-1);
+
+const referenceRecord = latestCIA2 || latestCIA1;
+
+function sameSemester(a, b) {
+    return a &&
+        b &&
+        String(a.year).trim() === String(b.year).trim() &&
+        String(a.semester).replace("Semester ", "").trim() ===
+        String(b.semester).replace("Semester ", "").trim();
+}
+
+const myCIA1 = myCIARecords.filter(r =>
+    r.ciaType === "CIA1" &&
+    sameSemester(r, referenceRecord)
+).at(-1);
+
+const myCIA2 = myCIARecords.filter(r =>
+    r.ciaType === "CIA2" &&
+    sameSemester(r, referenceRecord)
+).at(-1);
+
+const myComponent = myComponentRecords.filter(r =>
+    sameSemester(r, referenceRecord)
+).at(-1);
+
+function showMyPerformance() {
+
+    const area = document.getElementById("reportArea");
+
+    if (!referenceRecord) {
+        document.getElementById("studentDetails").innerText =
+            "Student ID: " + studentId;
+
+        area.innerHTML =
+            '<p class="pending">No internal marks have been entered yet.</p>';
+        return;
+    }
+
+    document.getElementById("studentDetails").innerHTML =
+        `<b>Student ID:</b> ${studentId}
+        &nbsp; | &nbsp;
+        <b>Name:</b> ${referenceRecord.studentName}
+        &nbsp; | &nbsp;
+        <b>Year:</b> ${referenceRecord.year}
+        &nbsp; | &nbsp;
+        <b>Semester:</b> ${referenceRecord.semester}`;
+
+    let html = "";
+
+    function showCIA(title, record) {
+
+        if (!record) {
+            return `
+                <div class="report-card">
+                    <h3>${title}</h3>
+                    <p class="pending">Marks Pending</p>
+                </div>`;
+        }
+
+        let total = 0;
+        let count = 0;
+        let rows = "";
+
+        for (const subject in record.marks) {
+            const marks = Number(record.marks[subject]) || 0;
+
+            total += marks;
+            count++;
+
+            rows += `
+                <tr>
+                    <td>${subject}</td>
+                    <td>${marks}/75</td>
+                </tr>`;
+        }
+
+        const max = count * 75;
+        const percentage = max ? (total / max) * 100 : 0;
+
+        return `
+            <div class="report-card">
+                <h3>${title}</h3>
+                <p class="score">${Math.round(percentage)}%</p>
+                <p>Total: ${total} / ${max}</p>
+
+                <table class="report-table">
+                    <tr><th>Subject</th><th>Marks</th></tr>
+                    ${rows}
+                </table>
+            </div>`;
+    }
+
+    html += showCIA("First CIA", myCIA1);
+    html += showCIA("Second CIA", myCIA2);
+
+    const subjects = Object.keys(myCIA1?.marks || {});
+
+    if (myCIA1 && myCIA2 && myComponent && subjects.length > 0) {
+
+        let totalInternal = 0;
+        let complete = true;
+        let rows = "";
+
+        subjects.forEach(subject => {
+
+            const c1 = Number(myCIA1.marks[subject]);
+            const c2 = Number(myCIA2.marks[subject]);
+            const component = myComponent.marks?.[subject];
+
+            if (
+                !Number.isFinite(c1) ||
+                !Number.isFinite(c2) ||
+                !component ||
+                component.assignment === undefined ||
+                component.component === undefined
+            ) {
+                complete = false;
+                return;
+            }
+
+            const assignment = Number(component.assignment);
+            const comp = Number(component.component);
+
+            if (
+                !Number.isFinite(assignment) ||
+                !Number.isFinite(comp)
+            ) {
+                complete = false;
+                return;
+            }
+
+            const final = c1 / 10 + c2 / 10 + assignment + comp;
+            totalInternal += final;
+
+            rows += `
+                <tr>
+                    <td>${subject}</td>
+                    <td>${(c1 / 10).toFixed(2)}</td>
+                    <td>${(c2 / 10).toFixed(2)}</td>
+                    <td>${assignment}</td>
+                    <td>${comp}</td>
+                    <td><b>${final.toFixed(2)}/25</b></td>
+                </tr>`;
+        });
+
+        if (complete) {
+
+            const totalMax = subjects.length * 25;
+            const percentage = totalInternal / totalMax * 100;
+
+            html += `
+                <div class="report-card">
+                    <h3>Overall Internal Assessment</h3>
+                    <p class="score">${Math.round(percentage)}%</p>
+                    <h2>${totalInternal.toFixed(2)} / ${totalMax}</h2>
+
+                    <table class="report-table">
+                        <tr>
+                            <th>Subject</th>
+                            <th>CIA 1 / 7.5</th>
+                            <th>CIA 2 / 7.5</th>
+                            <th>Assignment / 5</th>
+                            <th>Component / 5</th>
+                            <th>Total / 25</th>
+                        </tr>
+                        ${rows}
+                    </table>
+                </div>`;
+        } else {
+            html += `
+                <div class="report-card">
+                    <h3>Overall Internal Assessment</h3>
+                    <p class="pending">Some subject marks are incomplete or do not match.</p>
+                </div>`;
+        }
+
+    } else {
+        html += `
+            <div class="report-card">
+                <h3>Overall Internal Assessment</h3>
+                <p class="pending">
+                    CIA 1, CIA 2, Assignment and Component marks are required.
+                </p>
+            </div>`;
+    }
+
+    area.innerHTML = html;
+}
+
+if (userRole === "Student" && studentId) {
+    showMyPerformance();
+}
+</script>
+</body>
+</html>

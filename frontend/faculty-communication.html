@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faculty Communication | Smart College Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#eee7ff,#ffe8f2);color:#30234b;padding:25px;min-height:100vh}
+.container{max-width:900px;margin:auto}
+header{text-align:center;margin:25px 0}
+header h1{color:#6935a5;margin-bottom:10px}
+.back{color:#6935a5;text-decoration:none}
+.card{background:white;padding:24px;border-radius:17px;margin:20px 0;box-shadow:0 5px 20px #59408018}
+.faculty{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:18px}
+.profile{background:#f7f2ff;padding:20px;border-radius:12px}
+.avatar{width:48px;height:48px;border-radius:50%;background:#713db3;color:white;display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.profile h3{margin-bottom:7px}
+.profile p{font-size:14px;color:#71627f;margin:5px 0}
+form{display:grid;gap:13px;margin-top:18px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;font:inherit}
+textarea{min-height:120px;resize:vertical}
+button{background:#713db3;color:white;padding:13px;border:0;border-radius:8px;cursor:pointer}
+button:hover{background:#51258c}
+.note{font-size:13px;color:#777;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="year-dashboard.html" class="back" id="backLink">← Back to Dashboard</a>
+<header>
+<h1>👩‍🏫 Faculty Communication</h1>
+<p>Connect with your department faculty</p>
+</header>
+
+<div class="card">
+<h2>Faculty Directory</h2>
+<p class="note">Sample profiles only. Actual faculty details will be added later.</p>
+<div class="faculty">
+<div class="profile">
+<div class="avatar">👩‍🏫</div>
+<h3>Faculty Member 1</h3>
+<p>Department: Information Technology</p>
+<p>Designation: Faculty</p>
+<p>Email: faculty1@example.com</p>
+</div>
+<div class="profile">
+<div class="avatar">👨‍🏫</div>
+<h3>Faculty Member 2</h3>
+<p>Department: Information Technology</p>
+<p>Designation: Faculty</p>
+<p>Email: faculty2@example.com</p>
+</div>
+<div class="profile">
+<div class="avatar">👩‍🏫</div>
+<h3>Faculty Member 3</h3>
+<p>Department: Information Technology</p>
+<p>Designation: Faculty</p>
+<p>Email: faculty3@example.com</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Send a Faculty Query</h2>
+<form id="messageForm">
+<label for="faculty">Select Faculty</label>
+<select id="faculty" required>
+<option value="">-- Choose Faculty --</option>
+<option>Faculty Member 1</option>
+<option>Faculty Member 2</option>
+<option>Faculty Member 3</option>
+</select>
+
+<label for="subject">Message Subject</label>
+<input id="subject" type="text" placeholder="Enter subject" required>
+
+<label for="message">Your Message</label>
+<textarea id="message" placeholder="Write your query here..." required></textarea>
+
+<button type="submit">Send Message</button>
+</form>
+<p class="note" id="status"></p>
+<p class="note">Demo form: messages are not delivered or stored yet. Backend integration is required.</p>
+</div>
+</div>
+
+<script>
+const params=new URLSearchParams(location.search);
+const year=params.get("year");
+if(["1","2","3"].includes(year)){
+document.getElementById("backLink").href="year-dashboard.html?year="+year;
+}
+
+document.getElementById("messageForm").addEventListener("submit",function(e){
+e.preventDefault();
+document.getElementById("status").textContent=
+"Demo only: Your message is ready. It has not been sent to faculty.";
+this.reset();
+});
+</script>
+</body>
+</html>

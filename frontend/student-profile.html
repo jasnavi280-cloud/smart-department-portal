@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | SmartPortal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <div class="dashboard-logo">🎓 Smart<span>Portal</span></div>
+        <p class="sidebar-heading">MAIN MENU</p>
+
+        <a href="dashboard.html" class="sidebar-link">🏠 Dashboard</a>
+        <a href="student-profile.html" class="sidebar-link selected">👤 My Profile</a>
+        <a href="notifications.html" class="sidebar-link">🔔 Notifications</a>
+
+        <div class="sidebar-bottom">
+            <a href="#" onclick="logout()">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h2>My Profile</h2>
+                <p>View your academic details</p>
+            </div>
+        </header>
+
+        <section class="dashboard-panel">
+            <h2>👩‍🎓 Student Information</h2>
+
+            <p><strong>Name:</strong> <span id="name">-</span></p>
+            <p><strong>Student ID:</strong> <span id="studentId">-</span></p>
+            <p><strong>Email:</strong> <span id="email">-</span></p>
+            <p><strong>Academic Year:</strong> <span id="year">-</span></p>
+            <p><strong>Semester:</strong> <span id="semester">-</span></p>
+        </section>
+
+        <footer class="dashboard-footer">
+            © 2026 AI-Powered Smart College Portal
+        </footer>
+    </main>
+</div>
+
+<script>
+const studentId = sessionStorage.getItem("userId");
+
+const students = JSON.parse(
+    localStorage.getItem("adminStudents")
+) || [];
+
+const student = students.find(
+    s => String(s.id).trim() === String(studentId).trim()
+);
+
+if (student) {
+    document.getElementById("name").innerText = student.name || "-";
+    document.getElementById("studentId").innerText = student.id || "-";
+    document.getElementById("email").innerText = student.email || "-";
+    document.getElementById("year").innerText = student.year || "-";
+    document.getElementById("semester").innerText = student.semester || "-";
+} else {
+    document.querySelector(".dashboard-panel").innerHTML =
+        "<h2>Student details not found!</h2>";
+}
+
+function logout() {
+    sessionStorage.clear();
+    window.location.href = "login.html";
+}
+
+if (sessionStorage.getItem("userRole") !== "Student") {
+    alert("Access Denied! Student Only.");
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

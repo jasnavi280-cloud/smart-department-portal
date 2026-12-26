@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Academic Year | SmartPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #210638, #481078, #9c398f);
+            color: white;
+        }
+
+        nav {
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ffffff25;
+        }
+
+        nav h2 span {
+            color: #ffb5cf;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 65px 20px 35px;
+        }
+
+        .hero .tag {
+            color: #ffb5cf;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin: 15px 0;
+        }
+
+        .hero h1 span {
+            color: #ffb5cf;
+        }
+
+        .hero p {
+            color: #ead8f6;
+            font-size: 13px;
+        }
+
+        .year-container {
+            max-width: 1050px;
+            margin: 20px auto 70px;
+            padding: 0 25px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .year-card {
+            background: white;
+            color: #351052;
+            padding: 35px 25px;
+            border-radius: 22px;
+            text-align: center;
+            transition: .3s;
+            box-shadow: 0 12px 35px #17032655;
+        }
+
+        .year-card:hover {
+            transform: translateY(-9px);
+        }
+
+        .year-icon {
+            font-size: 45px;
+            margin-bottom: 18px;
+        }
+
+        .year-card h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .year-card p {
+            color: #8b7798;
+            font-size: 12px;
+            margin-bottom: 23px;
+        }
+
+        .year-card a {
+            display: inline-block;
+            background: linear-gradient(120deg, #64208f, #c04e9a);
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .info {
+            max-width: 950px;
+            margin: 0 auto 60px;
+            padding: 20px 25px;
+            text-align: center;
+            background: #ffffff18;
+            border: 1px solid #ffffff30;
+            border-radius: 15px;
+            color: #f0defc;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        footer {
+            background: #19052d;
+            padding: 22px;
+            text-align: center;
+            color: #d9c2ed;
+            font-size: 11px;
+        }
+
+        @media(max-width: 750px) {
+            .year-container {
+                grid-template-columns: 1fr;
+                max-width: 450px;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>🎓 Smart<span>Portal</span></h2>
+        <a href="dashboard.html">← Dashboard</a>
+    </nav>
+
+    <section class="hero">
+        <p class="tag">YOUR ACADEMIC JOURNEY</p>
+        <h1>Select Your <span>Academic Year</span></h1>
+        <p>Choose your year to access your academic resources.</p>
+    </section>
+
+    <section class="year-container">
+
+        <div class="year-card">
+            <div class="year-icon">🌱</div>
+            <h2>First Year</h2>
+            <p>Access first-year academic resources.</p>
+            <a href="year-dashboard.html?year=1">Explore First Year →</a>
+        </div>
+
+        <div class="year-card">
+            <div class="year-icon">📘</div>
+            <h2>Second Year</h2>
+            <p>Access second-year academic resources.</p>
+            <a href="year-dashboard.html?year=2">Explore Second Year →</a>
+        </div>
+
+        <div class="year-card">
+            <div class="year-icon">🚀</div>
+            <h2>Third Year</h2>
+            <p>Access third-year academic resources.</p>
+            <a href="year-dashboard.html?year=3">Explore Third Year →</a>
+        </div>
+
+    </section>
+
+    <div class="info">
+        💡 Each academic year will have separate subjects, syllabus,
+        study materials, MCQs, question banks, timetable and academic records.
+        Actual college information will be added later.
+    </div>
+
+    <footer>
+        © 2026 AI-Powered Smart College Portal | All Rights Reserved
+    </footer>
+
+</body>
+</html>

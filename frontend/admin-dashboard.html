@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Smart College Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f8f6ff;
+    color: #211638;
+}
+
+.sidebar {
+    position: fixed;
+    width: 250px;
+    height: 100vh;
+    background: linear-gradient(180deg,#26104e,#4c197c);
+    color: white;
+    padding: 25px 15px;
+    overflow-y: auto;
+}
+
+.brand {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.brand .logo {
+    font-size: 38px;
+}
+
+.brand h2 {
+    font-size: 21px;
+    margin: 8px 0;
+}
+
+.brand p {
+    font-size: 13px;
+    color: #e5d5ff;
+}
+
+.sidebar a {
+    display: block;
+    padding: 13px 12px;
+    margin: 5px 0;
+    color: white;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: linear-gradient(90deg,#8141d4,#a04ee4);
+}
+
+.sidebar .bottom {
+    border-top: 1px solid #9571b8;
+    margin-top: 20px;
+    padding-top: 15px;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 25px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.topbar h1 {
+    color: #35165e;
+    font-size: 27px;
+}
+
+.profile {
+    background: white;
+    padding: 12px 18px;
+    border-radius: 30px;
+    box-shadow: 0 3px 12px #e5dff0;
+    font-weight: bold;
+}
+
+.welcome {
+    background: linear-gradient(110deg,#5422a2,#b95bda);
+    color: white;
+    border-radius: 17px;
+    padding: 30px;
+    margin-bottom: 24px;
+    min-height: 155px;
+}
+
+.welcome h2 {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 17px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 3px 14px #e8e0f1;
+    border: 1px solid #eee6f7;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+.stat-card p {
+    font-size: 27px;
+    font-weight: bold;
+    color: #582493;
+}
+
+.section-heading {
+    color: #35165e;
+    margin-bottom: 18px;
+    font-size: 22px;
+}
+
+.modules {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 16px;
+}
+
+.module-card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid #e9e0f4;
+    box-shadow: 0 3px 12px #eee7f5;
+    transition: 0.3s;
+}
+
+.module-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 7px 18px #ded0ef;
+}
+
+.module-card .icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.module-card h3 {
+    font-size: 16px;
+    color: #421d70;
+    margin-bottom: 9px;
+}
+
+.module-card p {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.5;
+    min-height: 40px;
+    margin-bottom: 15px;
+}
+
+.module-card a {
+    display: inline-block;
+    background: #7136b2;
+    color: white;
+    text-decoration: none;
+    padding: 10px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.module-card a:hover {
+    background: #4c197c;
+}
+
+.notice {
+    background: #eee8ff;
+    border: 1px solid #dfd2ff;
+    padding: 19px;
+    margin-top: 25px;
+    border-radius: 13px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media(max-width:1100px) {
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+    .modules {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:650px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+    .main {
+        margin-left: 0;
+        padding: 16px;
+    }
+    .stats,
+    .modules {
+        grid-template-columns: 1fr;
+    }
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="logo">🎓</div>
+        <h2>Smart College Portal</h2>
+        <p>Admin Panel</p>
+    </div>
+
+    <a href="admin-dashboard.html" class="active">🏠 Dashboard</a>
+    <a href="admin-students.html">👥 Students</a>
+    <a href="admin-faculty.html">👩‍🏫 Faculty</a>
+    <a href="admin-subjects.html">📚 Subjects</a>
+    <a href="admin-materials.html">📄 Study Materials</a>
+    <a href="admin-timetable.html">📅 Timetable</a>
+    <a href="admin-internal-marks.html">📊 Internal Marks</a>
+    <a href="admin-notifications.html">🔔 Notifications</a>
+    <a href="admin-performance.html">📈 Performance Analysis</a>
+    <a href="admin-syllabus.html">📖 Syllabus Management</a>
+
+    <div class="bottom">
+        <a href="index.html">🌐 Main Website</a>
+        <a href= "#" onclick="logout()">🚪 Logout</a>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <h1>Admin Dashboard</h1>
+        <div class="profile">👤 Admin | Administrator</div>
+    </header>
+
+    <section class="welcome">
+        <h2>Welcome, Administrator! 👋</h2>
+        <p>Manage students, faculty, academic resources and<br>
+        department activities from one place.</p>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>👥 Total Students</h3>
+            <p>450</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>👩‍🏫 Total Faculty</h3>
+            <p>25</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>📚 Total Subjects</h3>
+            <p>18</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>🔔 Notifications</h3>
+            <p>08</p>
+        </div>
+
+    </section>
+
+    <h2 class="section-heading">▰ Management Modules</h2>
+
+    <section class="modules">
+
+        <div class="module-card">
+            <div class="icon">👥</div>
+            <h3>Student Management</h3>
+            <p>Manage student information and academic details.</p>
+            <a href="admin-students.html">Manage →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="icon">👩‍🏫</div>
+            <h3>Faculty Management</h3>
+            <p>Manage faculty information and department details.</p>
+            <a href="admin-faculty.html">Manage →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="icon">📚</div>
+            <h3>Subject Management</h3>
+            <p>Add, edit and manage subjects for all academic years.</p>
+            <a href="admin-subjects.html">Manage →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="icon">📄</div>
+            <h3>Study Materials</h3>
+            <p>Upload and manage notes, PDFs and learning resources.</p>
+            <a href="admin-materials.html">Manage →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="icon">📅</div>
+            <h3>Timetable Management</h3>
+            <p>Create and update student and faculty timetables.</p>
+            <a href="admin-timetable.html">Manage →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="icon">📊</div>
+            <h3>Internal Marks</h3>
+            <p>Update and manage student internal marks.</p>
+            <a href="admin-marks.html">Manage →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="icon">🔔</div>
+            <h3>Notifications</h3>
+            <p>Publish important department announcements.</p>
+            <a href="admin-notifications.html">Manage →</a>
+        </div>
+
+        <div class="module-card">
+            <div class="icon">📈</div>
+            <h3>Performance Analysis</h3>
+            <p>View student performance and academic progress.</p>
+            <a href="admin-performance.html">Manage →</a>
+
+        </div>
+
+        <div class="module-card">
+            <div class="icon">📖</div>
+            <h3>Syllabus Management</h3>
+            <p>Manage unit-wise syllabus for all academic years.</p>
+            <a href="admin-syllabus.html">Manage →</a>
+        </div>
+
+    </section>
+
+    <div class="notice">
+        <strong>ⓘ Admin Notice:</strong>
+        This is a frontend demo dashboard. All displayed numbers are sample data.
+        Database connection and full management operations will be added during
+        the backend development stage.
+    </div>
+
+</main>
+<script>
+if (sessionStorage.getItem("userRole") !== "Admin") {
+    alert("Access Denied! Admin Only.");
+    window.location.href = "login.html";
+}
+</script>
+<script>
+function logout() {
+    sessionStorage.clear();
+    window.location.href = "login.html";
+}
+
+if (sessionStorage.getItem("userRole") !== "Admin") {
+    alert("Access Denied! Admin Only.");
+    window.location.href = "login.html";
+}
+</script>
+</body>
+</html>

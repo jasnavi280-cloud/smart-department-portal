@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Timetable | SmartPortal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #eee5ff, #ffe4f0);
+    padding: 25px;
+    color: #302044;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+h1, h2 {
+    color: #7138a5;
+    margin-bottom: 12px;
+}
+
+p {
+    color: #777;
+    line-height: 1.6;
+}
+
+.back-btn {
+    background: #7138a5;
+    color: white;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px #0002;
+    margin-bottom: 22px;
+}
+
+.year-box {
+    max-width: 350px;
+    margin-top: 18px;
+}
+
+label {
+    font-weight: bold;
+    color: #60318e;
+}
+
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8c5eb;
+    border-radius: 8px;
+    margin-top: 8px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+}
+
+th {
+    background: #7138a5;
+    color: white;
+    padding: 15px;
+}
+
+td {
+    border: 1px solid #e4d8ee;
+    padding: 12px;
+    text-align: center;
+}
+
+.day {
+    background: #f1e7ff;
+    color: #60318e;
+    font-weight: bold;
+    min-width: 120px;
+}
+
+.slot {
+    min-width: 130px;
+    background: #fff;
+}
+
+.subject {
+    color: #7138a5;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.faculty {
+    color: #777;
+    font-size: 13px;
+}
+
+.empty {
+    color: #aaa;
+}
+
+.message {
+    margin-top: 18px;
+    color: #7138a5;
+    font-weight: bold;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="topbar">
+        <div>
+            <h1>Student Timetable 📅</h1>
+            <p>View your academic year timetable.</p>
+        </div>
+
+        <a href="dashboard.html" class="back-btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card">
+
+        <h2>Select Academic Year</h2>
+        <p>Choose your year to view your class schedule.</p>
+
+        <div class="year-box">
+            <label for="academicYear">Academic Year</label>
+
+            <select id="academicYear" onchange="displayTimetable()">
+                <option value="First Year">First Year</option>
+                <option value="Second Year">Second Year</option>
+                <option value="Third Year">Third Year</option>
+            </select>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2 id="timetableTitle">First Year Timetable</h2>
+
+        <p>Day Order 1–6 | 5 Hours per day</p>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Day Order</th>
+                        <th>Hour 1</th>
+                        <th>Hour 2</th>
+                        <th>Hour 3</th>
+                        <th>Hour 4</th>
+                        <th>Hour 5</th>
+                    </tr>
+                </thead>
+
+                <tbody id="timetableBody"></tbody>
+            </table>
+
+        </div>
+
+        <p class="message" id="message"></p>
+
+    </div>
+
+</div>
+
+<script>
+
+// Faculty details
+const faculties = [
+    "Faculty A",
+    "Faculty B",
+    "Faculty C",
+    "Faculty D",
+    "Faculty E"
+];
+
+// Read academic year from URL
+const params = new URLSearchParams(window.location.search);
+const yearParam = params.get("year");
+
+const yearOptions = {
+    "1": "First Year",
+    "2": "Second Year",
+    "3": "Third Year"
+};
+
+const initialYear = yearOptions[yearParam] || "First Year";
+
+document.getElementById("academicYear").value = initialYear;
+
+// Read saved timetable for each faculty
+function getFacultyTimetable(faculty) {
+
+    try {
+        return JSON.parse(
+            localStorage.getItem("timetable_" + faculty) || "[]"
+        );
+    } catch (error) {
+        return [];
+    }
+
+}
+
+// Display timetable
+function displayTimetable() {
+
+    const selectedYear =
+        document.getElementById("academicYear").value;
+
+    document.getElementById("timetableTitle").textContent =
+        selectedYear + " Timetable";
+
+    const body = document.getElementById("timetableBody");
+
+    body.innerHTML = "";
+
+    let scheduledCount = 0;
+
+    for (let day = 1; day <= 6; day++) {
+
+        let row = `<tr>
+            <td class="day">Day Order ${day}</td>`;
+
+        for (let hour = 1; hour <= 5; hour++) {
+
+            let slotContent = "";
+
+            faculties.forEach(faculty => {
+
+                const timetable = getFacultyTimetable(faculty);
+
+                const matchingSlots = timetable.filter(item =>
+                    Number(item.day) === day &&
+                    Number(item.hour) === hour &&
+                    item.year === selectedYear &&
+                    item.subject &&
+                    item.subject.trim() !== ""
+                );
+
+                matchingSlots.forEach(item => {
+
+                    scheduledCount++;
+
+                    slotContent += `
+                        <div class="subject">
+                            ${escapeHTML(item.subject)}
+                        </div>
+
+                        <div class="faculty">
+                            ${escapeHTML(faculty)}
+                        </div>
+                        <hr style="border:0; border-top:1px solid #eee; margin:8px 0;">
+                    `;
+
+                });
+
+            });
+
+            if (slotContent === "") {
+
+                slotContent = `<span class="empty">No Class</span>`;
+
+            }
+
+            row += `
+                <td class="slot">
+                    ${slotContent}
+                </td>
+            `;
+
+        }
+
+        row += "</tr>";
+
+        body.innerHTML += row;
+
+    }
+
+    document.getElementById("message").textContent =
+        scheduledCount > 0
+        ? "Your timetable is displayed successfully!"
+        : "No timetable has been added for this academic year yet.";
+
+}
+
+// Escape HTML in saved text
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+// Initial display
+ {
+    displayTimetable();
+}
+
+</script>
+
+</body>
+</html>

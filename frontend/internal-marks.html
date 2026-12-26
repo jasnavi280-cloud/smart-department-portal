@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internal Marks | Smart College Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#eee7ff,#ffe8f2);color:#30234b;min-height:100vh;padding:25px}
+.container{max-width:1000px;margin:auto}
+header{text-align:center;margin:25px 0}
+header h1{color:#6935a5;margin-bottom:10px}
+.card{background:white;padding:25px;border-radius:18px;margin:20px 0;box-shadow:0 5px 20px #59408018}
+select{padding:12px;border:1px solid #ddd;border-radius:8px;width:100%;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:14px;text-align:center;border-bottom:1px solid #eee}
+th{background:#eee6ff;color:#60349a}
+.total{font-weight:bold;color:#6935a5}
+.back{color:#6935a5;text-decoration:none}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.stat{background:#f5efff;padding:20px;border-radius:12px;text-align:center}
+.stat h2{color:#713db3;margin-top:10px}
+.note{font-size:13px;color:#777;margin-top:12px}
+@media(max-width:600px){.card{overflow-x:auto}th,td{padding:10px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="year-dashboard.html" class="back" id="backLink">← Back to Dashboard</a>
+
+<header>
+<h1>📊 Internal Marks</h1>
+<p>Subject-wise Internal Assessment</p>
+</header>
+
+<div class="card">
+<h3>Select Academic Year</h3>
+<select id="yearSelect" onchange="changeYear()">
+<option value="1">First Year</option>
+<option value="2">Second Year</option>
+<option value="3">Third Year</option>
+</select>
+<p class="note">Demo data only. Actual college marks will be added later.</p>
+</div>
+
+<div class="card">
+<h3>Performance Summary</h3>
+<div class="summary">
+<div class="stat"><p>Total Subjects</p><h2 id="subjectCount">5</h2></div>
+<div class="stat"><p>Total Marks</p><h2 id="totalMarks">-</h2></div>
+<div class="stat"><p>Average</p><h2 id="average">-</h2></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Subject-wise Marks</h3>
+<table>
+<thead>
+<tr>
+<th>Subject</th>
+<th>Test 1</th>
+<th>Test 2</th>
+<th>Assignment</th>
+<th>Total / 100</th>
+</tr>
+</thead>
+<tbody id="marksBody"></tbody>
+</table>
+</div>
+</div>
+
+<script>
+const demoMarks={
+1:[
+["Subject 1",18,17,9],
+["Subject 2",16,19,8],
+["Subject 3",20,18,9],
+["Subject 4",15,17,8],
+["Subject 5",19,16,9]
+],
+2:[
+["Subject 1",17,18,9],
+["Subject 2",19,16,8],
+["Subject 3",16,17,9],
+["Subject 4",18,19,8],
+["Subject 5",17,16,9]
+],
+3:[
+["Subject 1",19,18,9],
+["Subject 2",16,17,8],
+["Subject 3",18,19,9],
+["Subject 4",17,16,8],
+["Subject 5",20,18,9]
+]
+};
+
+function loadMarks(){
+const year=document.getElementById("yearSelect").value;
+const subjects=demoMarks[year];
+const body=document.getElementById("marksBody");
+body.innerHTML="";
+let total=0;
+
+subjects.forEach(item=>{
+const mark=item[1]+item[2]+item[3];
+total+=mark;
+body.innerHTML+=`
+<tr>
+<td>${item[0]}</td>
+<td>${item[1]} / 20</td>
+<td>${item[2]} / 20</td>
+<td>${item[3]} / 10</td>
+<td class="total">${mark} / 50</td>
+</tr>`;
+});
+
+document.getElementById("subjectCount").textContent=subjects.length;
+document.getElementById("totalMarks").textContent=total+" / 250";
+document.getElementById("average").textContent=(total/subjects.length/50*100).toFixed(1)+"%";
+}
+
+function changeYear(){
+loadMarks();
+const year=document.getElementById("yearSelect").value;
+document.getElementById("backLink").href="year-dashboard.html?year="+year;
+}
+
+const params=new URLSearchParams(window.location.search);
+const selectedYear=params.get("year");
+if(["1","2","3"].includes(selectedYear)){
+document.getElementById("yearSelect").value=selectedYear;
+}
+document.getElementById("backLink").href="year-dashboard.html?year="+document.getElementById("yearSelect").value;
+loadMarks();
+</script>
+</body>
+</html>

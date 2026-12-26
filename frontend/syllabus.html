@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syllabus | Smart College Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    padding: 30px;
+    color: white;
+    background: linear-gradient(135deg, #180b35, #421477, #8b3ca8);
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header a {
+    color: white;
+    text-decoration: none;
+    background: #ffffff25;
+    padding: 12px 18px;
+    border-radius: 10px;
+}
+
+.heading {
+    text-align: center;
+    margin: 45px 0 30px;
+}
+
+.heading h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.heading p {
+    color: #eadcf7;
+}
+
+.badge {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 8px 15px;
+    border-radius: 20px;
+    background: #ffffff25;
+    font-size: 12px;
+}
+
+.selection {
+    background: white;
+    color: #35134f;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+}
+
+.selection label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
+
+.selection select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d7c4e8;
+    border-radius: 9px;
+    background: white;
+}
+
+.subject-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.subject-card {
+    background: white;
+    color: #35134f;
+    padding: 22px;
+    border-radius: 16px;
+}
+
+.subject-card h3 {
+    margin-bottom: 10px;
+}
+
+.subject-card p {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.subject-card button {
+    border: none;
+    background: linear-gradient(90deg, #7134b5, #bd55a7);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.unit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+}
+
+.unit-card {
+    background: white;
+    color: #35134f;
+    padding: 25px 22px;
+    border-radius: 18px;
+}
+
+.unit-icon {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.unit-card h3 {
+    margin-bottom: 12px;
+}
+
+.topics {
+    padding: 15px;
+    background: #f5edff;
+    border-radius: 12px;
+    color: #49216b;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.note {
+    background: white;
+    color: #765e91;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+footer {
+    text-align: center;
+    margin-top: 45px;
+    color: #e7d8f5;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 18px;
+    }
+
+    .heading h1 {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>🎓 Smart College Portal</h2>
+
+        <a id="backButton" href="subjects.html?year=1">
+            ← Back to Subjects
+        </a>
+    </div>
+
+    <section class="heading">
+        <h1 id="pageTitle">Subject Syllabus</h1>
+        <p>Explore your syllabus unit by unit.</p>
+        <span class="badge">OFFICIAL DEPARTMENT SYLLABUS</span>
+    </section>
+
+    <section class="selection">
+
+        <h2>📚 Select Semester</h2>
+
+        <label>Academic Year</label>
+        <select id="yearSelect" disabled>
+        </select>
+
+        <label>Semester</label>
+        <select id="semesterSelect" onchange="loadSubjects()">
+        </select>
+
+    </section>
+
+    <section>
+        <h2 style="margin-bottom:18px;">📖 Available Subjects</h2>
+
+        <div class="subject-grid" id="subjectGrid">
+            <p class="note">Loading syllabus...</p>
+        </div>
+    </section>
+
+    <section id="unitSection" style="display:none; margin-top:30px;">
+
+        <h2 id="selectedSubject"
+            style="margin-bottom:20px;">
+            Subject Units
+        </h2>
+
+        <div class="unit-grid" id="unitGrid"></div>
+
+    </section>
+
+    <footer>
+        © 2026 AI Powered Smart College Portal
+    </footer>
+
+</div>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+
+let year = params.get("year") || "1";
+let semester = params.get("semester") || "";
+
+const yearNames = {
+    "1": "First Year",
+    "2": "Second Year",
+    "3": "Third Year"
+};
+
+const semesterMap = {
+    "1": ["1", "2"],
+    "2": ["3", "4"],
+    "3": ["5", "6"]
+};
+
+let syllabusData = [];
+
+const yearSelect = document.getElementById("yearSelect");
+const semesterSelect = document.getElementById("semesterSelect");
+const subjectGrid = document.getElementById("subjectGrid");
+const unitGrid = document.getElementById("unitGrid");
+
+if (!yearNames[year]) {
+    year = "1";
+}
+
+yearSelect.innerHTML = `
+    <option value="${year}">
+        ${yearNames[year]}
+    </option>
+`;
+
+document.getElementById("pageTitle").textContent =
+    yearNames[year] + " - Subject Syllabus";
+
+document.getElementById("backButton").href =
+    "subjects.html?year=" + year;
+
+function initializeSemester() {
+
+    semesterSelect.innerHTML = "";
+
+    semesterMap[year].forEach(sem => {
+
+        semesterSelect.innerHTML += `
+            <option value="${sem}">
+                Semester ${sem}
+            </option>
+        `;
+
+    });
+
+    if (
+        semester &&
+        semesterMap[year].includes(String(semester))
+    ) {
+        semesterSelect.value = String(semester);
+    } else {
+        semester = semesterMap[year][0];
+        semesterSelect.value = semester;
+    }
+
+}
+
+function loadSubjects() {
+
+    semester = semesterSelect.value;
+
+    const filtered = syllabusData.filter(item =>
+        item.year === yearNames[year] &&
+        String(item.semester) === String(semester)
+    );
+
+    document.getElementById("unitSection").style.display = "none";
+
+    if (filtered.length === 0) {
+
+        subjectGrid.innerHTML = `
+            <p class="note">
+                No syllabus available for ${yearNames[year]},
+                Semester ${semester}.
+            </p>
+        `;
+
+        return;
+    }
+
+    subjectGrid.innerHTML = filtered.map((item, index) => `
+
+        <div class="subject-card">
+
+            <h3>📘 ${escapeHTML(item.subject)}</h3>
+
+            <p>
+                ${escapeHTML(item.year)} |
+                Semester ${escapeHTML(item.semester)}
+            </p>
+
+            <button onclick="viewSyllabus(${index})">
+                View Syllabus
+            </button>
+
+        </div>
+
+    `).join("");
+
+    window.currentSyllabus = filtered;
+}
+
+function viewSyllabus(index) {
+
+    const item = window.currentSyllabus[index];
+
+    if (!item) return;
+
+    document.getElementById("selectedSubject").textContent =
+        "📚 " + item.subject + " - Syllabus";
+
+    const icons = ["📘", "📗", "📙", "📕", "📚"];
+
+    const units = item.units || [];
+
+    unitGrid.innerHTML = units.map((topic, i) => `
+
+        <div class="unit-card">
+
+            <div class="unit-icon">${icons[i]}</div>
+
+            <h3>Unit ${i + 1}</h3>
+
+            <div class="topics">
+                ${topic.trim()
+                    ? escapeHTML(topic)
+                    : "No topics added for this unit."}
+            </div>
+
+        </div>
+
+    `).join("");
+
+    document.getElementById("unitSection").style.display = "block";
+
+    document.getElementById("unitSection").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+}
+
+function loadSyllabus() {
+
+    syllabusData = JSON.parse(
+        localStorage.getItem("adminSyllabus") || "[]"
+    );
+
+    initializeSemester();
+
+    loadSubjects();
+
+}
+
+loadSyllabus();
+
+</script>
+
+</body>
+</html>

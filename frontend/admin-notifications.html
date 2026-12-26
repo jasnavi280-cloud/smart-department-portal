@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notification Management</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f8f6ff;color:#281641}
+.sidebar{position:fixed;width:240px;height:100vh;background:linear-gradient(180deg,#26104e,#4c197c);color:white;padding:25px 15px}
+.sidebar h2{text-align:center;margin-bottom:30px}
+.sidebar a{display:block;padding:13px;margin:5px 0;color:white;text-decoration:none;border-radius:8px;font-size:14px}
+.sidebar a:hover,.active{background:#8141d4}
+.main{margin-left:240px;padding:25px}
+h1{color:#35165e;margin-bottom:20px}
+.card{background:white;padding:22px;border-radius:13px;margin-bottom:20px;box-shadow:0 3px 12px #e5dff0}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ddd;border-radius:7px}
+textarea{height:100px;resize:vertical}
+button{padding:11px 18px;border:0;border-radius:7px;background:#7136b2;color:white;cursor:pointer}
+.delete{background:#dc3545}
+.edit{background:#198754}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #eee}
+th{background:#eee8ff;color:#421d70}
+.table-wrap{overflow-x:auto}
+.actions{display:flex;gap:7px}
+small{color:#777}
+@media(max-width:650px){
+.sidebar{position:relative;width:100%;height:auto}
+.main{margin-left:0;padding:15px}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+<h2>🎓 Smart College Portal</h2>
+<a href="admin-dashboard.html">🏠 Dashboard</a>
+<a href="admin-students.html">👥 Students</a>
+<a href="admin-faculty.html">👩‍🏫 Faculty</a>
+<a href="admin-subjects.html">📚 Subjects</a>
+<a href="admin-materials.html">📄 Study Materials</a>
+<a href="admin-timetable.html">📅 Timetable</a>
+<a href="admin-internal-marks.html">📊 Internal Marks</a>
+<a href="admin-notifications.html" class="active">🔔 Notifications</a>
+<a href="admin-syllabus.html">📖 Syllabus</a>
+<a href="#" onclick="logout()">🚪 Logout</a>
+</aside>
+
+<main class="main">
+<h1>🔔 Notification Management</h1>
+
+<div class="card">
+<h3 id="formTitle">Add New Notification</h3>
+
+<label>Notification Title</label>
+<input type="text" id="title" placeholder="Enter notification title">
+
+<label>Notification Message</label>
+<textarea id="message" placeholder="Enter notification details"></textarea>
+
+<label>Target Audience</label>
+<select id="target">
+<option value="All">All (Students & Faculty)</option>
+<option value="Student">Students Only</option>
+<option value="Faculty">Faculty Only</option>
+</select>
+
+<label>Notification Date</label>
+<input type="date" id="date">
+
+<button onclick="saveNotification()">Save Notification</button>
+<button onclick="resetForm()" style="background:#777">Clear</button>
+</div>
+
+<div class="card">
+<h3>Saved Notifications</h3>
+<input type="text" id="search" placeholder="Search notifications..." oninput="displayNotifications()">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Title</th>
+<th>Message</th>
+<th>Target</th>
+<th>Date</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="notificationList"></tbody>
+</table>
+</div>
+</div>
+</main>
+
+<script>
+if(sessionStorage.getItem("userRole") !== "Admin"){
+ alert("Access Denied! Admin Only.");
+ window.location.href="login.html";
+}
+
+let notifications=JSON.parse(localStorage.getItem("adminNotifications")||"[]");
+let editIndex=-1;
+
+function saveNotification(){
+ const title=document.getElementById("title").value.trim();
+ const message=document.getElementById("message").value.trim();
+ const target=document.getElementById("target").value;
+ const date=document.getElementById("date").value;
+
+ if(!title||!message||!date){
+  alert("Please fill all fields.");
+  return;
+ }
+
+ const record={title,message,target,date};
+
+ if(editIndex===-1){
+  notifications.push(record);
+  alert("Notification added successfully!");
+ }else{
+  notifications[editIndex]=record;
+  alert("Notification updated successfully!");
+ }
+
+ localStorage.setItem("adminNotifications",JSON.stringify(notifications));
+ resetForm();
+ displayNotifications();
+}
+
+function displayNotifications(){
+ const search=document.getElementById("search").value.toLowerCase();
+ const tbody=document.getElementById("notificationList");
+ tbody.innerHTML="";
+
+ notifications.forEach((n,i)=>{
+  if((n.title+" "+n.message).toLowerCase().includes(search)){
+   const tr=document.createElement("tr");
+
+   [n.title,n.message,n.target,n.date].forEach(value=>{
+    const td=document.createElement("td");
+    td.textContent=value;
+    tr.appendChild(td);
+   });
+
+   const action=document.createElement("td");
+   const edit=document.createElement("button");
+   edit.textContent="Edit";
+   edit.className="edit";
+   edit.onclick=()=>editNotification(i);
+
+   const del=document.createElement("button");
+   del.textContent="Delete";
+   del.className="delete";
+   del.onclick=()=>deleteNotification(i);
+
+   const actions=document.createElement("div");
+   actions.className="actions";
+   actions.append(edit,del);
+   action.appendChild(actions);
+   tr.appendChild(action);
+   tbody.appendChild(tr);
+  }
+ });
+
+ if(!tbody.children.length){
+  const tr=document.createElement("tr");
+  const td=document.createElement("td");
+  td.colSpan=5;
+  td.textContent="No notifications found.";
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+ }
+}
+
+function editNotification(i){
+ const n=notifications[i];
+ document.getElementById("title").value=n.title;
+ document.getElementById("message").value=n.message;
+ document.getElementById("target").value=n.target;
+ document.getElementById("date").value=n.date;
+ editIndex=i;
+ document.getElementById("formTitle").textContent="Edit Notification";
+ window.scrollTo(0,0);
+}
+
+function deleteNotification(i){
+ if(confirm("Delete this notification?")){
+  notifications.splice(i,1);
+  localStorage.setItem("adminNotifications",JSON.stringify(notifications));
+  displayNotifications();
+ }
+}
+
+function resetForm(){
+ document.getElementById("title").value="";
+ document.getElementById("message").value="";
+ document.getElementById("date").value="";
+ document.getElementById("target").value="All";
+ editIndex=-1;
+ document.getElementById("formTitle").textContent="Add New Notification";
+}
+
+function logout(){
+ sessionStorage.clear();
+ window.location.href="login.html";
+}
+
+displayNotifications();
+</script>
+</body>
+</html>

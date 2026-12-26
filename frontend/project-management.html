@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Management | Smart College Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#eee7ff,#ffe8f2);color:#30234b;padding:25px;min-height:100vh}
+.container{max-width:950px;margin:auto}
+header{text-align:center;margin:25px 0}
+header h1{color:#6935a5;margin-bottom:10px}
+.back{color:#6935a5;text-decoration:none}
+.card{background:white;padding:24px;border-radius:17px;margin:20px 0;box-shadow:0 5px 20px #59408018}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-top:18px}
+.info{background:#f7f2ff;padding:18px;border-radius:12px}
+.info p{color:#776b85;font-size:13px;margin-bottom:8px}
+.info h3{color:#6935a5}
+.note{font-size:13px;color:#777;margin-top:12px}
+form{display:grid;gap:12px;margin-top:18px}
+input,textarea,select{padding:12px;border:1px solid #ddd;border-radius:8px;width:100%;font:inherit}
+textarea{min-height:85px}
+button{background:#713db3;color:white;padding:12px 16px;border:0;border-radius:8px;cursor:pointer}
+button:hover{background:#51258c}
+.task{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f7f2ff;padding:14px;border-radius:10px;margin-top:12px}
+.task.done .task-title{text-decoration:line-through;color:#999}
+.task-title{font-weight:bold}
+.task small{display:block;color:#777;margin-top:5px}
+.delete{background:#d95375}
+.progress-bg{height:14px;background:#eee;border-radius:20px;margin-top:12px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#713db3,#e66da5);width:0}
+@media(max-width:500px){.task{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="year-dashboard.html" class="back" id="backLink">← Back to Dashboard</a>
+<header>
+<h1>📁 Project Management</h1>
+<p>Manage your academic project activities</p>
+</header>
+
+<div class="card">
+<h2>Project Overview</h2>
+<p class="note">Demo project information. Update it with your actual project details later.</p>
+<div class="grid">
+<div class="info"><p>Project Title</p><h3>AI-Powered Smart College Portal</h3></div>
+<div class="info"><p>Project Type</p><h3>Final Year Project</h3></div>
+<div class="info"><p>Team Size</p><h3>4 Members</h3></div>
+<div class="info"><p>Project Status</p><h3 id="status">In Progress</h3></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Team Members</h2>
+<div class="grid">
+<div class="info"><p>Member 1</p><h3>Team Member 1</h3></div>
+<div class="info"><p>Member 2</p><h3>Team Member 2</h3></div>
+<div class="info"><p>Member 3</p><h3>Team Member 3</h3></div>
+<div class="info"><p>Member 4</p><h3>Team Member 4</h3></div>
+</div>
+<p class="note">Sample names only. Replace with actual team details.</p>
+</div>
+
+<div class="card">
+<h2>Project Progress</h2>
+<p id="progressText">0% Completed</p>
+<div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="card">
+<h2>Add Project Task</h2>
+<form id="taskForm">
+<input type="text" id="taskName" placeholder="Enter task name" required>
+<input type="text" id="taskOwner" placeholder="Assigned team member" required>
+<input type="date" id="deadline" required>
+<button type="submit">+ Add Project Task</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Project Tasks</h2>
+<div id="taskList"></div>
+</div>
+</div>
+
+<script>
+const params=new URLSearchParams(location.search);
+const year=params.get("year");
+if(["1","2","3"].includes(year)){
+document.getElementById("backLink").href="year-dashboard.html?year="+year;
+}
+
+const storageKey="projectTasks_"+(year||"general");
+let tasks=[];
+try{
+tasks=JSON.parse(localStorage.getItem(storageKey)||"[]");
+if(!Array.isArray(tasks))tasks=[];
+}catch(e){tasks=[];}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function saveTasks(){
+localStorage.setItem(storageKey,JSON.stringify(tasks));
+}
+
+function renderTasks(){
+const list=document.getElementById("taskList");
+if(tasks.length===0){
+list.innerHTML="<p class='note'>No project tasks added yet.</p>";
+}else{
+list.innerHTML=tasks.map((t,i)=>`
+<div class="task ${t.done?"done":""}">
+<div>
+<div class="task-title">${escapeHTML(t.name)}</div>
+<small>Assigned to: ${escapeHTML(t.owner)} · Deadline: ${escapeHTML(t.deadline)}</small>
+<label><input type="checkbox" style="width:auto;margin-top:10px" ${t.done?"checked":""} onchange="toggleTask(${i})"> Completed</label>
+</div>
+<button class="delete" onclick="deleteTask(${i})">Delete</button>
+</div>`).join("");
+}
+const done=tasks.filter(t=>t.done).length;
+const percent=tasks.length?Math.round(done/tasks.length*100):0;
+document.getElementById("progressText").textContent=percent+"% Completed ("+done+"/"+tasks.length+")";
+document.getElementById("progressFill").style.width=percent+"%";
+document.getElementById("status").textContent=tasks.length&&done===tasks.length?"Completed":"In Progress";
+}
+
+function toggleTask(i){
+tasks[i].done=!tasks[i].done;
+saveTasks();
+renderTasks();
+}
+
+function deleteTask(i){
+tasks.splice(i,1);
+saveTasks();
+renderTasks();
+}
+
+document.getElementById("taskForm").addEventListener("submit",function(e){
+e.preventDefault();
+tasks.push({
+name:document.getElementById("taskName").value.trim(),
+owner:document.getElementById("taskOwner").value.trim(),
+deadline:document.getElementById("deadline").value,
+done:false
+});
+saveTasks();
+renderTasks();
+this.reset();
+});
+
+renderTasks();
+</script>
+</body>
+</html>
