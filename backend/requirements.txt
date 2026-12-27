@@ -1,0 +1,5 @@
+flask
+mysql-connector-python
+ Werkzeug
+ pyJWT
+ python-dotenv==1.2.4
